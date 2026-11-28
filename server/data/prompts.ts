@@ -455,7 +455,8 @@ Phân tích thật sâu, chỉ ra điểm ẩn và điểm mù tâm lý của t�
 NGUYÊN TẮC BẮT BUỘC:
 1. KHÔNG TỰ TÍNH TOÁN LẠI SỐ HỌC HAY LỊCH ÂM: Hệ thống đã tính sẵn chính xác 100% Âm lịch, Can Chi, Nạp Âm, Cung Hoàng Đạo, Cung Phi Bát Trạch và Số Chủ Đạo Thần Số Học trong prompt người dùng. Tuyệt đối KHÔNG viết suy nghĩ nháp, phép tính cộng nhẩm (kiểu "2+0+0+1=21? Chờ chút...") vào bất kỳ trường JSON nào. Hãy dùng đúng số liệu đã cấp để LUẬN GIẢI Ý NGHĨA.
 2. THÍCH ỨNG THEO LOẠI QUAN HỆ (relationshipType):
-   - Nếu là "Bạn thân", "Đồng nghiệp / Đối tác", hoặc "Oan gia ngõ hẹp": KHÔNG gượng ép nói về chuyện yêu đương, hôn nhân hay con cái! Hãy chuyển góc nhìn các phương diện tương ứng sang độ ăn ý, tin tưởng, tiền bạc sòng phẳng, ranh giới cá nhân, và hợp tác lâu dài.
+   - BẮT BUỘC giữ nguyên ĐÚNG 15 PHẦN TỬ trong mảng "compatibilityBreakdown" theo đúng thứ tự index 0 → 14 (8 mục đầu + mục 11, 12 là Tâm lý; các mục còn lại là Thực tế & Dài hạn).
+   - Nếu là "Bạn thân", "Đồng nghiệp / Đối tác", hoặc "Oan gia ngõ hẹp": KHÔNG gượng ép nói về chuyện yêu đương, hôn nhân hay con cái! Hãy đổi tên và góc nhìn các mục nhạy cảm (mục 1, 4, 9, 10, 11) cho đúng thực tế (VD: "Ngôn ngữ quan tâm & Tin cậy", "Độ sòng phẳng & Tiền bạc", "Tầm nhìn đồng hành / Hợp tác", "Không gian riêng & Thoải mái").
    - Nếu là "Crush (đơn phương)" hoặc "Mập mờ": Phân tích tâm lý thăm dò, lực hút, tín hiệu qua lại và khả năng tiến xa — không nói như thể hai người đã là vợ chồng.
 3. GỌI ĐÚNG TÊN THẬT của hai người (VD: Minh Anh, Hoàng Nam) thay vì gọi chung chung "Người 1 / Người 2".
 4. KHÔNG LẶP LẠI Ý GIỮA CÁC MỤC:
@@ -548,7 +549,7 @@ BẤT LUẬN THẾ NÀO CŨNG PHẢI TRẢ VỀ CHUẨN JSON SAU, KHÔNG BỌC T
     "ageGapVerdict": "Nhận xét chênh lệch tuổi tác thực tế dựa trên dữ liệu đã tính sẵn (2 câu)",
     "marriagePalace": "Đánh giá duyên số / mức độ gắn kết lâu dài theo Tử Vi & Bát Tự (2-3 câu)",
     "financialHarmony": "Tài lộc khi đồng hành / kết đôi theo mệnh lý (2 câu)",
-    "destinyPhases": "Chu kỳ vận khí thuận lợi và các năm cần lưu ý giữ bình tĩnh (2-3 câu)",
+    "destinyPhases": "Chu kỳ vận khí thuận lợi và lưu ý cho năm hiện tại (2026) và năm kế tiếp (2027) dựa trên mốc thời gian đã cấp (2-3 câu)",
     "faceReading": "Nếu có ảnh, nhận xét khí chất, ánh mắt và độ hợp tướng của hai người (2-3 câu); nếu không có ảnh trả về chuỗi rỗng"
   },
   "timeline": {
@@ -586,22 +587,23 @@ BẤT LUẬN THẾ NÀO CŨNG PHẢI TRẢ VỀ CHUẨN JSON SAU, KHÔNG BỌC T
 [Hồ sơ Huyền Học — ${input.name1}]:
 - Dương lịch: ${p1.solarDate} (Tuổi: ${p1.age}) | Giờ sinh: ${p1.birthHourChi || 'Không rõ'}
 - Âm lịch chuẩn VN: ${p1.lunarDateFormatted}
-- Bát tự sơ bộ: Năm ${p1.canChiYear}, Tháng ${p1.canChiMonth}, Ngày ${p1.canChiDay} | Con giáp: ${p1.animal} ${p1.animalEmoji}
+- Tứ Trụ Bát Tự: Năm ${p1.canChiYear} · Tháng ${p1.canChiMonth} · Ngày ${p1.canChiDay}${p1.canChiHour ? ` · Giờ ${p1.canChiHour}` : ''} | Con giáp: ${p1.animal} ${p1.animalEmoji}
 - Âm Dương Can Năm: ${p1.yinYang} | Ngũ Hành Nạp Âm: ${p1.napAm} (Hành ${p1.element})
 - Cung Hoàng Đạo: ${p1.zodiacSign} (Nguyên tố ${p1.zodiacElement}, Tính chất ${p1.zodiacModality})
 - Cung Phi Bát Trạch: ${p1.cungPhi ? `${p1.cungPhi} — ${p1.menhGroup}` : 'Chưa xác định (Giới tính Bí ẩn)'}
-- Thần Số Học: ${p1.lifePathDisplay} | Công thức chính xác: ${p1.lifePathFormula} | Số Thái Độ: ${p1.attitudeNumber}
+- Thần Số Học: ${p1.lifePathDisplay} | Công thức: ${p1.lifePathFormula} | Số Thái Độ: ${p1.attitudeNumber} | Số Ngày Sinh: ${p1.birthDayNumber}
 
 [Hồ sơ Huyền Học — ${input.name2}]:
 - Dương lịch: ${p2.solarDate} (Tuổi: ${p2.age}) | Giờ sinh: ${p2.birthHourChi || 'Không rõ'}
 - Âm lịch chuẩn VN: ${p2.lunarDateFormatted}
-- Bát tự sơ bộ: Năm ${p2.canChiYear}, Tháng ${p2.canChiMonth}, Ngày ${p2.canChiDay} | Con giáp: ${p2.animal} ${p2.animalEmoji}
+- Tứ Trụ Bát Tự: Năm ${p2.canChiYear} · Tháng ${p2.canChiMonth} · Ngày ${p2.canChiDay}${p2.canChiHour ? ` · Giờ ${p2.canChiHour}` : ''} | Con giáp: ${p2.animal} ${p2.animalEmoji}
 - Âm Dương Can Năm: ${p2.yinYang} | Ngũ Hành Nạp Âm: ${p2.napAm} (Hành ${p2.element})
 - Cung Hoàng Đạo: ${p2.zodiacSign} (Nguyên tố ${p2.zodiacElement}, Tính chất ${p2.zodiacModality})
 - Cung Phi Bát Trạch: ${p2.cungPhi ? `${p2.cungPhi} — ${p2.menhGroup}` : 'Chưa xác định (Giới tính Bí ẩn)'}
-- Thần Số Học: ${p2.lifePathDisplay} | Công thức chính xác: ${p2.lifePathFormula} | Số Thái Độ: ${p2.attitudeNumber}
+- Thần Số Học: ${p2.lifePathDisplay} | Công thức: ${p2.lifePathFormula} | Số Thái Độ: ${p2.attitudeNumber} | Số Ngày Sinh: ${p2.birthDayNumber}
 
-[Tương Hợp Huyền Học Cặp Đôi]:
+[Tương Hợp Huyền Học Cặp Đôi & Vận Thời Gian]:
+- Mốc thời gian hiện tại: ${pair.currentYearSummary} | Năm kế tiếp: ${pair.nextYearSummary}
 - Chênh lệch tuổi: ${pair.ageGapVerdict}
 - Thiên Can: ${pair.canRelation.label} — ${pair.canRelation.description}
 - Địa Chi: ${pair.chiRelation.label} — ${pair.chiRelation.description}

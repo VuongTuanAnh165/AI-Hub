@@ -40,6 +40,9 @@ function enrichDuoMatchResult(res: Record<string, any>, rawInput: Record<string,
       res.personAnalysis.person1.lifePath = p1.lifePathDisplay
       res.personAnalysis.person1.lifePathFormula = p1.lifePathFormula
       res.personAnalysis.person1.element = `${p1.elementEmoji} ${p1.napAm}`
+      if (!String(res.personAnalysis.person1.yinYang || '').startsWith(p1.yinYang)) {
+        res.personAnalysis.person1.yinYang = p1.yinYang
+      }
       if (p1.cungPhi) {
         res.personAnalysis.person1.cungPhi = `${p1.cungPhi} — ${p1.menhGroup}`
       }
@@ -52,13 +55,24 @@ function enrichDuoMatchResult(res: Record<string, any>, rawInput: Record<string,
       res.personAnalysis.person2.lifePath = p2.lifePathDisplay
       res.personAnalysis.person2.lifePathFormula = p2.lifePathFormula
       res.personAnalysis.person2.element = `${p2.elementEmoji} ${p2.napAm}`
+      if (!String(res.personAnalysis.person2.yinYang || '').startsWith(p2.yinYang)) {
+        res.personAnalysis.person2.yinYang = p2.yinYang
+      }
       if (p2.cungPhi) {
         res.personAnalysis.person2.cungPhi = `${p2.cungPhi} — ${p2.menhGroup}`
       }
     }
 
-    // Đồng bộ subScores & overallScore nhất quán với 15 phương diện + cosmicScore
-    const breakdown: any[] = Array.isArray(res.compatibilityBreakdown) ? res.compatibilityBreakdown : []
+    // Chuẩn hóa & clamp điểm compatibilityBreakdown 0-100
+    const breakdown: any[] = Array.isArray(res.compatibilityBreakdown)
+      ? res.compatibilityBreakdown.map(item => ({
+          ...item,
+          score: Math.max(5, Math.min(99, Math.round(Number(item?.score) || 70)))
+        }))
+      : []
+    if (breakdown.length > 0) {
+      res.compatibilityBreakdown = breakdown
+    }
     const psychIndices = [0, 1, 2, 3, 4, 5, 11, 12]
     const practicalIndices = [6, 7, 8, 9, 10, 13, 14]
     const calcAvg = (indices: number[]) => {
@@ -149,7 +163,7 @@ export default defineEventHandler(async (event) => {
   }
 
   // 2. Hash Caching (F3.3) — kèm schemaVersion cho app đã nâng cấp để tránh lấy lại cache cũ bị sai số
-  const schemaVersion = appSlug === 'do-hop-doi' ? 'v2' : 'v1'
+  const schemaVersion = appSlug === 'do-hop-doi' ? 'v3' : 'v1'
   const inputString = JSON.stringify({ appSlug, schemaVersion, input })
   const inputHash = createHash('md5').update(inputString).digest('hex')
 

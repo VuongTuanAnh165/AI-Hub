@@ -85,10 +85,18 @@ function isFieldVisible(field: any): boolean {
   return true
 }
 
+function isDateValid(val: string): boolean {
+  if (!val || !/^\d{4}-\d{2}-\d{2}$/.test(val)) return false
+  const year = Number(val.slice(0, 4))
+  const today = new Date().toISOString().slice(0, 10)
+  return year >= 1920 && val <= today
+}
+
 function isFieldValid(field: any): boolean {
   if (!isFieldVisible(field) || field.optional) return true
   const val = formData[field.key]
   if (!val || (Array.isArray(val) && val.length === 0) || val.toString().trim() === '') return false
+  if (field.type === 'date' && !isDateValid(String(val))) return false
   if (field.allowOther) {
     if (field.multiple && Array.isArray(val) && val.includes(OTHER_OPTION)) {
       return !!(otherValues[field.key] && otherValues[field.key]!.trim())
@@ -162,10 +170,21 @@ function goToStep(idx: number) {
 }
 
 function getFieldOptions(field: any) {
-  if (!field.options) return []
-  if (field.allowOther) return [...field.options, OTHER_OPTION]
-  return field.options
+  const opts = typeof field.dynamicOptions === 'function' ? field.dynamicOptions(formData) : field.options
+  if (!opts) return []
+  if (field.allowOther) return [...opts, OTHER_OPTION]
+  return opts
 }
+
+watch(() => formData.relationshipType, () => {
+  const concernField = appInfo.formFields.find(f => f.key === 'mainConcern')
+  if (concernField && formData.mainConcern && formData.mainConcern !== OTHER_OPTION) {
+    const validOpts = getFieldOptions(concernField)
+    if (!validOpts.includes(formData.mainConcern)) {
+      formData.mainConcern = ''
+    }
+  }
+})
 
 function needsOtherInput(field: any): boolean {
   if (!field.allowOther) return false
@@ -371,14 +390,14 @@ const shareUrl = computed(() => {
                     <ImageDropzone v-if="field.type === 'image'" v-model="formData[field.key]" />
                     <USelectMenu v-else-if="field.type === 'select' && field.multiple" v-model="formData[field.key]" :items="getFieldOptions(field)" multiple class="w-full" size="lg" />
                     <USelect v-else-if="field.type === 'select'" v-model="formData[field.key]" :items="getFieldOptions(field)" placeholder="Chọn một phương án..." size="lg" class="w-full" />
-                    <UInput v-else v-model="formData[field.key]" :type="field.type as any" :placeholder="field.placeholder || ''" size="lg" class="w-full" />
+                    <UInput v-else v-model="formData[field.key]" :type="field.type as any" :max="field.type === 'date' ? new Date().toISOString().slice(0, 10) : undefined" :placeholder="field.placeholder || ''" size="lg" class="w-full" />
                     <UInput v-if="needsOtherInput(field)" v-model="otherValues[field.key]" placeholder="Nhập câu trả lời của bạn..." size="lg" class="w-full mt-2" />
                     <p v-if="field.hint" class="text-[11px] text-gray-400 mt-1.5 flex items-center gap-1">
                       <UIcon name="i-lucide-info" class="w-3.5 h-3.5 text-primary-400 shrink-0" />
                       <span>{{ field.hint }}</span>
                     </p>
                     <p v-if="stepValidationAttempted && !isFieldValid(field)" class="text-[11px] text-red-400 mt-1">
-                      Vui lòng hoàn thành thông tin này trước khi tiếp tục.
+                      {{ field.type === 'date' && formData[field.key] ? 'Ngày sinh không hợp lệ (chọn từ 1920 đến hiện tại).' : 'Vui lòng hoàn thành thông tin này trước khi tiếp tục.' }}
                     </p>
                   </UFormField>
                 </template>
@@ -477,7 +496,7 @@ const shareUrl = computed(() => {
 
     <!-- State: RESULT -->
     <div v-if="state === 'result' && result" :class="[slug === 'do-hop-doi' ? 'max-w-2xl' : 'max-w-lg', 'mx-auto']">
-      <ResultCardWrapper :slug="slug" :formData="formData" :result="result" :shareUrl="shareUrl" @reset="playAgain">
+      <ResultCardWrapper v-slot="{ isCapturing }" :slug="slug" :formData="formData" :result="result" :shareUrl="shareUrl" @reset="playAgain">
         <RoastResult v-if="slug === 'roast-my-face'" :result="result" />
         <VanMenhResult v-else-if="slug === 'ten-tuoi-van-menh'" :result="result" />
         <ChamDiemResult v-else-if="slug === 'cham-diem-doi'" :result="result" />
@@ -492,7 +511,7 @@ const shareUrl = computed(() => {
         <SocialScoreResult v-else-if="slug === 'cham-anh-social'" :result="result" />
         <AceCardResult v-else-if="slug === 'at-chu-bai'" :result="result" />
         <PersonalityDNAResult v-else-if="slug === 'personality-dna'" :result="result" />
-        <DuoMatchResult v-else-if="slug === 'do-hop-doi'" :result="result" />
+        <DuoMatchResult v-else-if="slug === 'do-hop-doi'" :result="result" :isCapturing="isCapturing" />
       </ResultCardWrapper>
       <p class="text-dimmed text-xs mt-6 text-center">
         ⚠️ Kết quả chỉ mang tính chất giải trí. Không có giá trị khoa học.

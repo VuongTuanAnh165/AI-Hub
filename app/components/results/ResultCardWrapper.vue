@@ -112,17 +112,29 @@ function copyShareLink() {
               <img :src="formData.photo1" class="w-full h-20 object-cover rounded-sm mb-1" />
               <p class="text-black font-bold text-xs tracking-tight capitalize text-center truncate">{{ formData.name1 || 'Người 1' }}</p>
             </div>
-            
-            <UIcon name="i-lucide-git-merge" class="w-8 h-8 text-purple-500 animate-pulse z-20" />
+            <div v-else class="relative w-28 h-32 p-2 bg-white/90 rounded-lg shadow-xl rotate-[-6deg] z-10 flex flex-col">
+              <div class="w-full h-20 rounded-sm mb-1 bg-zinc-200 flex items-center justify-center">
+                <UIcon name="i-lucide-user" class="w-8 h-8 text-zinc-500" />
+              </div>
+              <p class="text-black font-bold text-xs tracking-tight capitalize text-center truncate">{{ formData.name1 || 'Người 1' }}</p>
+            </div>
+
+            <UIcon name="i-lucide-git-merge" class="w-8 h-8 text-purple-500 animate-pulse z-20 shrink-0" />
 
             <div v-if="formData.photo2" class="relative w-28 h-32 p-2 bg-white rounded-lg shadow-xl rotate-[6deg] z-10">
               <img :src="formData.photo2" class="w-full h-20 object-cover rounded-sm mb-1" />
               <p class="text-black font-bold text-xs tracking-tight capitalize text-center truncate">{{ formData.name2 || 'Người 2' }}</p>
             </div>
+            <div v-else class="relative w-28 h-32 p-2 bg-white/90 rounded-lg shadow-xl rotate-[6deg] z-10 flex flex-col">
+              <div class="w-full h-20 rounded-sm mb-1 bg-zinc-200 flex items-center justify-center">
+                <UIcon name="i-lucide-user" class="w-8 h-8 text-zinc-500" />
+              </div>
+              <p class="text-black font-bold text-xs tracking-tight capitalize text-center truncate">{{ formData.name2 || 'Người 2' }}</p>
+            </div>
           </div>
 
           <!-- Component riêng cho từng app sẽ được render vào đây qua slot -->
-          <slot></slot>
+          <slot :isCapturing="isCapturing"></slot>
 
           <!-- Watermark -->
           <div v-if="isCapturing" class="pt-6 pb-2 text-center border-t border-white/10 mt-6">

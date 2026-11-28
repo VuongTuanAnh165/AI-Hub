@@ -24,6 +24,7 @@ export interface PersonCosmicProfile {
   chiYear: string
   canChiMonth: string
   canChiDay: string
+  canChiHour?: string | null
   animal: string
   animalEmoji: string
   yinYang: 'Dương' | 'Âm'
@@ -35,6 +36,7 @@ export interface PersonCosmicProfile {
   lifePathTitle: string
   lifePathFormula: string
   attitudeNumber: number
+  birthDayNumber: number
   cungPhi: string | null
   cungPhiElement: string | null
   menhGroup: 'Đông Tứ Mệnh' | 'Tây Tứ Mệnh' | null
@@ -42,6 +44,8 @@ export interface PersonCosmicProfile {
 }
 
 export interface PairCosmicCompatibility {
+  currentYearSummary: string
+  nextYearSummary: string
   ageGapYears: number
   ageGapVerdict: string
   zodiacSynergy: string
@@ -290,11 +294,47 @@ function getCanChiMonth(lunarMonth: number, canYearIdx: number): string {
   return `${THIEN_CAN[canMonthIdx]!} ${DIA_CHI[chiMonthIdx]!}`
 }
 
-function getCanChiDay(dd: number, mm: number, yy: number): string {
+function getCanChiDayInfo(dd: number, mm: number, yy: number) {
   const jd = jdFromDate(dd, mm, yy)
   const canIdx = (jd + 9) % 10
   const chiIdx = (jd + 1) % 12
-  return `${THIEN_CAN[canIdx]!} ${DIA_CHI[chiIdx]!}`
+  return {
+    canIdx,
+    chiIdx,
+    full: `${THIEN_CAN[canIdx]!} ${DIA_CHI[chiIdx]!}`
+  }
+}
+
+function resolveBirthHourInfo(birthTime: string | undefined, canDayIdx: number): { label: string; canChi: string } | null {
+  if (!birthTime || birthTime === 'Không rõ') return null
+  const match = birthTime.trim().match(/^(\d{1,2}):(\d{2})$/)
+  if (!match) {
+    return { label: birthTime.trim(), canChi: birthTime.trim() }
+  }
+  const hour = Number(match[1])
+  const minute = Number(match[2])
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null
+
+  // Quy đổi 24h sang 12 Địa Chi giờ (23:00-00:59 = Tý (0), 01:00-02:59 = Sửu (1), ..., 07:00-08:59 = Thìn (4))
+  const chiHourIdx = Math.floor(((hour + 1) % 24) / 2)
+  const chiName = DIA_CHI[chiHourIdx]!
+
+  // Ngũ Thử Độn: Giáp/Kỷ khởi Giáp Tý (0); Ất/Canh khởi Bính Tý (2); Bính/Tân khởi Mậu Tý (4); Đinh/Nhâm khởi Canh Tý (6); Mậu/Quý khởi Nhâm Tý (8)
+  const startCanHour = (canDayIdx % 5) * 2
+  const canHourIdx = (startCanHour + chiHourIdx) % 10
+  const canChi = `${THIEN_CAN[canHourIdx]!} ${chiName}`
+
+  const rangeStart = (chiHourIdx * 2 + 23) % 24
+  const rangeEnd = (rangeStart + 1) % 24
+  const hh = String(hour).padStart(2, '0')
+  const min = String(minute).padStart(2, '0')
+  const rs = String(rangeStart).padStart(2, '0')
+  const re = String(rangeEnd).padStart(2, '0')
+
+  return {
+    label: `${hh}:${min} (Giờ ${chiName} · ${rs}:00–${re}:59)`,
+    canChi
+  }
 }
 
 // ==========================================
@@ -386,6 +426,9 @@ function calculateNumerology(day: number, month: number, year: number) {
   const attitudeDigits = `${ddStr}${mmStr}`.split('').map(Number)
   const attitude = reduceDigitsWithSteps(attitudeDigits, false)
 
+  const birthDayDigits = ddStr.split('').map(Number)
+  const birthDay = reduceDigitsWithSteps(birthDayDigits, false)
+
   const title = LIFE_PATH_TITLES[lifePath.value] || LIFE_PATH_TITLES[lifePath.value % 9 || 9]!
   const display = lifePath.value >= 10
     ? `Số ${lifePath.value}/${String(lifePath.value).split('').reduce((a, b) => a + Number(b), 0)} — ${title}`
@@ -396,7 +439,8 @@ function calculateNumerology(day: number, month: number, year: number) {
     lifePathDisplay: display,
     lifePathTitle: title,
     lifePathFormula: lifePath.steps,
-    attitudeNumber: attitude.value
+    attitudeNumber: attitude.value,
+    birthDayNumber: birthDay.value
   }
 }
 
@@ -529,7 +573,8 @@ export function buildPersonCosmicProfile(birthday: string, gender: string, birth
   const lunar = convertSolarToLunar(dd, mm, yy, 7)
   const canChi = getCanChiYearInfo(lunar.year)
   const canChiMonth = getCanChiMonth(lunar.month, canChi.canIdx)
-  const canChiDay = getCanChiDay(dd, mm, yy)
+  const canChiDayInfo = getCanChiDayInfo(dd, mm, yy)
+  const birthHourInfo = resolveBirthHourInfo(birthTime, canChiDayInfo.canIdx)
   const zodiac = getWesternZodiac(dd, mm)
   const numerology = calculateNumerology(dd, mm, yy)
   const cungPhi = calculateCungPhi(lunar.year, gender)
@@ -553,7 +598,8 @@ export function buildPersonCosmicProfile(birthday: string, gender: string, birth
     canYear: canChi.can,
     chiYear: canChi.chi,
     canChiMonth,
-    canChiDay,
+    canChiDay: canChiDayInfo.full,
+    canChiHour: birthHourInfo?.canChi || null,
     animal: canChi.animal,
     animalEmoji: canChi.animalEmoji,
     yinYang: canChi.yinYang,
@@ -565,10 +611,11 @@ export function buildPersonCosmicProfile(birthday: string, gender: string, birth
     lifePathTitle: numerology.lifePathTitle,
     lifePathFormula: numerology.lifePathFormula,
     attitudeNumber: numerology.attitudeNumber,
+    birthDayNumber: numerology.birthDayNumber,
     cungPhi: cungPhi ? `${cungPhi.name} (${cungPhi.element})` : null,
     cungPhiElement: cungPhi?.element || null,
     menhGroup: cungPhi?.group || null,
-    birthHourChi: birthTime && birthTime !== 'Không rõ' ? birthTime : null
+    birthHourChi: birthHourInfo?.label || null
   }
 }
 
@@ -856,7 +903,14 @@ export function buildPairCosmicCompatibility(p1: PersonCosmicProfile, p2: Person
     ? `${p1.yinYang} – ${p2.yinYang} (Âm Dương cân bằng, một người tiến một người giữ nhịp)`
     : `${p1.yinYang} – ${p2.yinYang} (Thuần ${p1.yinYang}, đồng tần số nhưng dễ cùng cực khi căng thẳng)`
 
-  const numerologyCombo = `Số ${p1.lifePathNumber} × Số ${p2.lifePathNumber} (Thái độ ${p1.attitudeNumber} × ${p2.attitudeNumber})`
+  const numerologyCombo = `Số Chủ Đạo ${p1.lifePathNumber} × ${p2.lifePathNumber} (Thái độ ${p1.attitudeNumber} × ${p2.attitudeNumber}, Ngày sinh ${p1.birthDayNumber} × ${p2.birthDayNumber})`
+
+  // Thông tin năm hiện tại và năm tới để luận Vận hạn chính xác
+  const currentSolarYear = new Date().getFullYear()
+  const curCanChi = getCanChiYearInfo(currentSolarYear)
+  const nextCanChi = getCanChiYearInfo(currentSolarYear + 1)
+  const currentYearSummary = `Năm ${currentSolarYear} (${curCanChi.full} — ${curCanChi.napAm})`
+  const nextYearSummary = `Năm ${currentSolarYear + 1} (${nextCanChi.full} — ${nextCanChi.napAm})`
 
   // Compute deterministic Cosmic Score centered around 66
   let rawCosmic = 66 + canRelation.scoreImpact + chiRelation.scoreImpact + wuxingRelation.scoreImpact + zodiacSyn.impact + batTrachRelation.scoreImpact
@@ -864,6 +918,8 @@ export function buildPairCosmicCompatibility(p1: PersonCosmicProfile, p2: Person
   const cosmicScore = Math.max(25, Math.min(98, Math.round(rawCosmic)))
 
   return {
+    currentYearSummary,
+    nextYearSummary,
     ageGapYears,
     ageGapVerdict,
     zodiacSynergy: zodiacSyn.desc,

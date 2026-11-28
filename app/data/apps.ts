@@ -4,6 +4,7 @@ export interface FormField {
   placeholder?: string
   type: 'text' | 'date' | 'time' | 'select' | 'image'
   options?: string[]
+  dynamicOptions?: (formData: Record<string, any>) => string[]
   optional?: boolean
   multiple?: boolean
   allowOther?: boolean
@@ -65,32 +66,40 @@ const contactTimeOptions = ['Mới lướt qua đời nhau', 'Dưới 3 tháng',
 
 // Mới cho Duo Match
 const relationshipTypeOptions = ['Crush (đơn phương)', 'Đang tìm hiểu / Mập mờ', 'Đang hẹn hò', 'Yêu nhau chính thức', 'Vợ/Chồng', 'Bạn thân', 'Đồng nghiệp / Đối tác', 'Oan gia ngõ hẹp', 'Mới chia tay / Người yêu cũ']
-const birthTimeOptions = [
-  'Không rõ',
-  'Giờ Tý (23h - 01h)',
-  'Giờ Sửu (01h - 03h)',
-  'Giờ Dần (03h - 05h)',
-  'Giờ Mão (05h - 07h)',
-  'Giờ Thìn (07h - 09h)',
-  'Giờ Tỵ (09h - 11h)',
-  'Giờ Ngọ (11h - 13h)',
-  'Giờ Mùi (13h - 15h)',
-  'Giờ Thân (15h - 17h)',
-  'Giờ Dậu (17h - 19h)',
-  'Giờ Tuất (19h - 21h)',
-  'Giờ Hợi (21h - 23h)'
-]
-const mainConcernOptions = [
-  'Tổng quan độ hợp & tiềm năng phát triển lâu dài',
-  'Có nên chủ động tiến tới / tỏ tình lúc này không?',
-  'Có hợp để tính chuyện kết hôn / sống chung không?',
-  'Làm sao hoá giải mâu thuẫn & khác biệt giữa hai đứa?',
-  'Họ có thật lòng / nghiêm túc với mình không?',
-  'Có hợp làm bạn thân lâu dài hoặc làm ăn chung không?',
-  'Còn duyên quay lại hoặc nên buông bỏ hẳn?'
-]
 const isNonRomantic = (f: Record<string, any>) => ['Bạn thân', 'Đồng nghiệp / Đối tác', 'Oan gia ngõ hẹp'].includes(f.relationshipType)
 const isRomantic = (f: Record<string, any>) => !isNonRomantic(f)
+function getMainConcernOptions(f: Record<string, any>): string[] {
+  const rel = f.relationshipType || ''
+  if (isNonRomantic(f)) {
+    return [
+      'Tổng quan độ hợp & khả năng đồng hành lâu dài',
+      'Có hợp làm ăn, khởi nghiệp hay cộng tác cùng nhau không?',
+      'Mối quan hệ này có thực sự bền và đáng tin cậy không?',
+      'Làm sao bớt khắc khẩu & hiểu nhau hơn?'
+    ]
+  }
+  if (rel === 'Mới chia tay / Người yêu cũ') {
+    return [
+      'Tổng quan độ hợp & bài học cốt lõi sau chia tay',
+      'Còn duyên quay lại không, hay nên dứt khoát buông bỏ?',
+      'Nguyên nhân sâu xa khiến hai đứa rạn nứt là gì?'
+    ]
+  }
+  if (rel === 'Crush (đơn phương)' || rel === 'Đang tìm hiểu / Mập mờ') {
+    return [
+      'Tổng quan độ hợp & tiềm năng phát triển',
+      'Có nên chủ động tiến tới / tỏ tình lúc này không?',
+      'Họ có thật lòng hay mình chỉ đang tự suy diễn?',
+      'Cách ghi điểm và kết nối với họ hiệu quả nhất?'
+    ]
+  }
+  return [
+    'Tổng quan độ hợp & tiềm năng đi đường dài',
+    'Có hợp để tính chuyện kết hôn / sống chung lâu dài không?',
+    'Làm sao hoá giải mâu thuẫn & khác biệt giữa hai đứa?',
+    'Ai đang chịu thiệt nhiều hơn và cán cân quan hệ có ổn không?'
+  ]
+}
 const howMetOptions = ['Bạn bè giới thiệu', 'Cùng trường/công ty', 'App hẹn hò', 'MXH (Facebook, Insta...)', 'Tình cờ ngoài đời', 'Qua game online', 'Bạn từ nhỏ']
 const durationOptions = ['Chưa quen (mới biết mặt)', 'Dưới 1 tháng', '1-6 tháng', '6-12 tháng', '1-3 năm', 'Trên 3 năm', 'Thanh mai trúc mã']
 const conflictDuoOptions = ['Cãi nhau to rồi làm hoà', 'Cold war im lặng cả tuần', 'Một người nhường cho xong', 'Ngồi nói chuyện nghiêm túc', 'Gọi bạn bè vào phân xử']
@@ -136,7 +145,7 @@ export const miniApps: MiniApp[] = [
       { key: 'relationshipType', label: '🔗 Mối quan hệ hiện tại giữa hai người', type: 'select', options: relationshipTypeOptions, allowOther: true, group: 'step1', hint: 'Chọn đúng loại quan hệ để hệ thống điều chỉnh góc phân tích phù hợp nhất' },
       { key: 'name1', label: '👤 Tên của bạn', placeholder: 'VD: Minh Anh', type: 'text', group: 'step1' },
       { key: 'birthday1', label: 'Ngày sinh Dương lịch của bạn', type: 'date', group: 'step1', hint: 'Tự động quy đổi Âm lịch, Can Chi, Mệnh Nạp Âm, Cung Phi & Số Chủ Đạo' },
-      { key: 'birthTime1', label: 'Giờ sinh của bạn (nếu biết)', type: 'select', options: birthTimeOptions, optional: true, group: 'step1' },
+      { key: 'birthTime1', label: 'Giờ sinh của bạn (nếu nhớ)', type: 'time', optional: true, group: 'step1', hint: 'Nhập giờ:phút (VD: 07:00 sáng, 19:30 tối) — bỏ trống nếu không rõ' },
       { key: 'gender1', label: 'Giới tính của bạn', type: 'select', options: genderOptions, group: 'step1', hint: 'Dùng để lập quẻ Cung Phi Bát Trạch (Đông/Tây Tứ Mệnh)' },
       { key: 'personality1', label: 'Xu hướng tính cách của bạn', type: 'select', options: personalityOptions, allowOther: true, group: 'step1' },
       { key: 'personalityDetail1', label: 'Nét tính cách nổi bật của bạn', type: 'select', options: personalityDetailOptions, allowOther: true, group: 'step1' },
@@ -147,7 +156,7 @@ export const miniApps: MiniApp[] = [
       // ═══ BƯỚC 2: HỒ SƠ ĐỐI PHƯƠNG ═══
       { key: 'name2', label: '👥 Tên đối phương', placeholder: 'VD: Hoàng Nam', type: 'text', group: 'step2' },
       { key: 'birthday2', label: 'Ngày sinh Dương lịch đối phương', type: 'date', group: 'step2' },
-      { key: 'birthTime2', label: 'Giờ sinh đối phương (nếu biết)', type: 'select', options: birthTimeOptions, optional: true, group: 'step2' },
+      { key: 'birthTime2', label: 'Giờ sinh đối phương (nếu nhớ)', type: 'time', optional: true, group: 'step2', hint: 'Nhập giờ:phút chính xác để lập Tứ Trụ đầy đủ — bỏ trống nếu không rõ' },
       { key: 'gender2', label: 'Giới tính đối phương', type: 'select', options: genderOptions, group: 'step2' },
       { key: 'personality2', label: 'Xu hướng tính cách của họ', type: 'select', options: personalityOptions, allowOther: true, group: 'step2' },
       { key: 'personalityDetail2', label: 'Nét tính cách nổi bật của họ', type: 'select', options: personalityDetailOptions, allowOther: true, optional: true, group: 'step2' },
@@ -159,7 +168,7 @@ export const miniApps: MiniApp[] = [
       { key: 'howMet', label: 'Hai người quen nhau bằng cách nào?', type: 'select', options: howMetOptions, allowOther: true, group: 'step3' },
       { key: 'duration', label: 'Đã quen / gắn bó bao lâu?', type: 'select', options: durationOptions, allowOther: true, group: 'step3' },
       { key: 'conflictStyle', label: 'Khi xảy ra bất đồng, cả hai thường...', type: 'select', options: conflictDuoOptions, allowOther: true, group: 'step3' },
-      { key: 'mainConcern', label: '🎯 Điều bạn băn khoăn muốn AI giải đáp nhất lúc này?', type: 'select', options: mainConcernOptions, allowOther: true, group: 'step3' },
+      { key: 'mainConcern', label: '🎯 Điều bạn băn khoăn muốn AI giải đáp nhất lúc này?', type: 'select', dynamicOptions: getMainConcernOptions, allowOther: true, group: 'step3' },
       { key: 'admire', label: 'Điều bạn thích / ấn tượng nhất ở họ?', placeholder: 'VD: Sống có trách nhiệm, cười duyên, thông minh...', type: 'text', group: 'step3' },
       { key: 'annoy', label: 'Điều khiến bạn khó chịu / lấn cấn nhất ở họ?', placeholder: 'VD: Hay im lặng khi cãi nhau, hay trễ hẹn, hơi kiểm soát...', type: 'text', group: 'step3' },
 

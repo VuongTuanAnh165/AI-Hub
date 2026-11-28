@@ -8,6 +8,7 @@ import ResultQuote from './ui/ResultQuote.vue'
 
 const props = defineProps<{
   result: Record<string, any>
+  isCapturing?: boolean
 }>()
 
 type TabKey = 'overview' | 'breakdown' | 'people' | 'cosmic' | 'forecast' | 'all'
@@ -165,8 +166,8 @@ function getDuNienBadgeColor(nature: string) {
       <p class="text-sm text-gray-100 leading-relaxed">{{ result.coreQuestionAnswer }}</p>
     </div>
 
-    <!-- ═══ Interactive Tab Bar ═══ -->
-    <div class="w-full flex flex-wrap justify-center gap-1.5 mb-6 p-1.5 rounded-2xl bg-black/40 border border-white/10">
+    <!-- ═══ Interactive Tab Bar (hidden during PNG export) ═══ -->
+    <div v-if="!isCapturing" class="w-full flex flex-wrap justify-center gap-1.5 mb-6 p-1.5 rounded-2xl bg-black/40 border border-white/10">
       <button
         v-for="tab in tabs"
         :key="tab.key"
@@ -214,8 +215,9 @@ function getDuNienBadgeColor(nature: string) {
         </div>
       </div>
 
-      <!-- Quick jump button to 15 dimensions -->
+      <!-- Quick jump button to 15 dimensions (hidden during PNG export) -->
       <button
+        v-if="!isCapturing"
         type="button"
         @click="activeTab = 'breakdown'"
         class="w-full mb-5 py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-pink-300 flex items-center justify-center gap-2 transition-colors cursor-pointer"
@@ -403,12 +405,16 @@ function getDuNienBadgeColor(nature: string) {
             </div>
             <div class="text-gray-300"><span class="text-gray-500">Dương lịch:</span> {{ p.data.solarDate }}</div>
             <div class="text-gray-300"><span class="text-gray-500">Âm lịch:</span> {{ p.data.lunarDateFormatted }}</div>
-            <div class="text-gray-300"><span class="text-gray-500">Bát tự:</span> Năm {{ p.data.canChiYear }} · Tháng {{ p.data.canChiMonth }} · Ngày {{ p.data.canChiDay }}</div>
+            <div v-if="p.data.birthHourChi" class="text-gray-300"><span class="text-gray-500">Giờ sinh:</span> {{ p.data.birthHourChi }}</div>
+            <div class="text-gray-300">
+              <span class="text-gray-500">Tứ trụ:</span> Năm {{ p.data.canChiYear }} · Tháng {{ p.data.canChiMonth }} · Ngày {{ p.data.canChiDay }}<span v-if="p.data.canChiHour"> · Giờ {{ p.data.canChiHour }}</span>
+            </div>
             <div class="text-gray-300"><span class="text-gray-500">Nạp Âm:</span> {{ p.data.elementEmoji }} {{ p.data.napAm }}</div>
             <div v-if="p.data.cungPhi" class="text-gray-300"><span class="text-gray-500">Cung Phi:</span> {{ p.data.cungPhi }} ({{ p.data.menhGroup }})</div>
             <div class="text-blue-300 pt-1 border-t border-white/5">
               <div class="font-semibold">{{ p.data.lifePathDisplay }}</div>
               <div class="font-mono text-[11px] text-gray-400">{{ p.data.lifePathFormula }}</div>
+              <div class="text-[11px] text-cyan-300 mt-0.5">Số Thái Độ: {{ p.data.attitudeNumber }} · Số Ngày Sinh: {{ p.data.birthDayNumber }}</div>
             </div>
           </div>
         </div>

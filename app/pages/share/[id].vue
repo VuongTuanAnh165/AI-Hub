@@ -82,7 +82,7 @@ onMounted(() => {
     </div>
 
     <div v-if="result" :class="[appSlug === 'do-hop-doi' ? 'max-w-2xl' : 'max-w-lg', 'mx-auto']">
-      <ResultCardWrapper :slug="appSlug" :formData="formData" :result="result" @reset="navigateTo('/app/' + appSlug)">
+      <ResultCardWrapper v-slot="{ isCapturing }" :slug="appSlug" :formData="formData" :result="result" @reset="navigateTo('/app/' + appSlug)">
         <RoastResult v-if="appSlug === 'roast-my-face'" :result="result" />
         <VanMenhResult v-else-if="appSlug === 'ten-tuoi-van-menh'" :result="result" />
         <ChamDiemResult v-else-if="appSlug === 'cham-diem-doi'" :result="result" />
@@ -97,7 +97,7 @@ onMounted(() => {
         <SocialScoreResult v-else-if="appSlug === 'cham-anh-social'" :result="result" />
         <AceCardResult v-else-if="appSlug === 'at-chu-bai'" :result="result" />
         <PersonalityDNAResult v-else-if="appSlug === 'personality-dna'" :result="result" />
-        <DuoMatchResult v-else-if="appSlug === 'do-hop-doi'" :result="result" />
+        <DuoMatchResult v-else-if="appSlug === 'do-hop-doi'" :result="result" :isCapturing="isCapturing" />
       </ResultCardWrapper>
 
       <p class="text-dimmed text-xs mt-6 text-center">
