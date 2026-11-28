@@ -4,7 +4,7 @@ import { computed } from 'vue'
 const props = defineProps<{
   title?: string
   icon?: string
-  color?: string // 'primary', 'purple', 'yellow', 'emerald', 'cyan', 'fuchsia', 'red', 'green', 'gray'
+  color?: string // 'primary', 'purple', 'yellow', 'emerald', 'cyan', 'fuchsia', 'red', 'green', 'blue', 'pink', 'gray'
   bgOpacity?: number // 10, 20, 30, 40
   borderOpacity?: number // 10, 20, 30, 40
   showBgNoise?: boolean
@@ -12,25 +12,27 @@ const props = defineProps<{
   centerTitle?: boolean
 }>()
 
-const bgClass = computed(() => {
-  const col = props.color || 'gray'
-  const op = props.bgOpacity || 40
-  if (col === 'gray' || col === 'black' || col === 'white') return `bg-black/${op}`
-  return `bg-${col}-950/${op}`
-})
+const colorTokens: Record<string, { bg: string; border: string; text: string }> = {
+  primary: { bg: 'bg-primary-950/30', border: 'border-primary-500/20', text: 'text-primary-400' },
+  purple: { bg: 'bg-purple-950/30', border: 'border-purple-500/20', text: 'text-purple-400' },
+  yellow: { bg: 'bg-yellow-950/20', border: 'border-yellow-500/20', text: 'text-yellow-400' },
+  amber: { bg: 'bg-amber-950/25', border: 'border-amber-500/20', text: 'text-amber-400' },
+  emerald: { bg: 'bg-emerald-950/30', border: 'border-emerald-500/20', text: 'text-emerald-400' },
+  cyan: { bg: 'bg-cyan-950/20', border: 'border-cyan-500/20', text: 'text-cyan-400' },
+  fuchsia: { bg: 'bg-fuchsia-950/30', border: 'border-fuchsia-500/20', text: 'text-fuchsia-400' },
+  red: { bg: 'bg-red-950/30', border: 'border-red-500/20', text: 'text-red-400' },
+  green: { bg: 'bg-green-950/30', border: 'border-green-500/20', text: 'text-green-400' },
+  blue: { bg: 'bg-blue-950/30', border: 'border-blue-500/20', text: 'text-blue-400' },
+  pink: { bg: 'bg-pink-950/30', border: 'border-pink-500/20', text: 'text-pink-400' },
+  gray: { bg: 'bg-black/40', border: 'border-white/10', text: 'text-gray-400' },
+  black: { bg: 'bg-black/40', border: 'border-white/10', text: 'text-gray-400' },
+  white: { bg: 'bg-black/40', border: 'border-white/10', text: 'text-gray-300' },
+}
 
-const borderClass = computed(() => {
-  const col = props.color || 'gray'
-  const op = props.borderOpacity || 10
-  if (col === 'gray' || col === 'black') return `border-white/${op}`
-  return `border-${col}-500/${op}`
-})
-
-const textClass = computed(() => {
-  const col = props.color || 'primary'
-  if (col === 'gray' || col === 'black' || col === 'white') return 'text-gray-400'
-  return `text-${col}-400`
-})
+const resolvedToken = computed(() => colorTokens[props.color || 'gray'] || colorTokens.gray!)
+const bgClass = computed(() => resolvedToken.value.bg)
+const borderClass = computed(() => resolvedToken.value.border)
+const textClass = computed(() => resolvedToken.value.text)
 </script>
 
 <template>

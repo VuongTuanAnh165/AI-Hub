@@ -5,6 +5,15 @@ import ChamDiemResult from '~/components/results/ChamDiemResult.vue'
 import AvatarResult from '~/components/results/AvatarResult.vue'
 import Life2050Result from '~/components/results/Life2050Result.vue'
 import CrushResult from '~/components/results/CrushResult.vue'
+import AnimalResult from '~/components/results/AnimalResult.vue'
+import MultiverseResult from '~/components/results/MultiverseResult.vue'
+import MovieCharacterResult from '~/components/results/MovieCharacterResult.vue'
+import FutureLoverResult from '~/components/results/FutureLoverResult.vue'
+import RedFlagResult from '~/components/results/RedFlagResult.vue'
+import SocialScoreResult from '~/components/results/SocialScoreResult.vue'
+import AceCardResult from '~/components/results/AceCardResult.vue'
+import PersonalityDNAResult from '~/components/results/PersonalityDNAResult.vue'
+import DuoMatchResult from '~/components/results/DuoMatchResult.vue'
 import ResultCardWrapper from '~/components/results/ResultCardWrapper.vue'
 
 const route = useRoute()
@@ -27,12 +36,12 @@ useSeoMeta({
 
 const ogDescription = computed(() => {
   if (!result.value) return 'Khám phá kết quả độc đáo của AI!'
-  return result.value.review || result.value.roast || result.value.destiny || result.value.prediction || result.value.thought || result.value.personality || ''
+  return result.value.verdict || result.value.coreQuestionAnswer || result.value.dynamicAnalysis || result.value.review || result.value.roast || result.value.destiny || result.value.prediction || result.value.thought || result.value.personality || ''
 })
 
 const ogScore = computed(() => {
   if (!result.value) return undefined
-  return result.value.score || result.value.loveScore
+  return result.value.overallScore ?? result.value.score ?? result.value.loveScore
 })
 
 defineOgImageComponent('ResultShare', {
@@ -61,7 +70,7 @@ onMounted(() => {
   </ClientOnly>
 
   <UContainer class="py-8">
-    <div class="max-w-lg mx-auto text-center mb-6">
+    <div :class="[appSlug === 'do-hop-doi' ? 'max-w-2xl' : 'max-w-lg', 'mx-auto text-center mb-6']">
       <h2 class="text-xl text-gray-400 font-bold mb-2">Bạn bè của bạn đã thử nghiệm:</h2>
       <UButton
         :to="appSlug ? `/app/${appSlug}` : '/'"
@@ -72,7 +81,7 @@ onMounted(() => {
       />
     </div>
 
-    <div v-if="result" class="max-w-lg mx-auto">
+    <div v-if="result" :class="[appSlug === 'do-hop-doi' ? 'max-w-2xl' : 'max-w-lg', 'mx-auto']">
       <ResultCardWrapper :slug="appSlug" :formData="formData" :result="result" @reset="navigateTo('/app/' + appSlug)">
         <RoastResult v-if="appSlug === 'roast-my-face'" :result="result" />
         <VanMenhResult v-else-if="appSlug === 'ten-tuoi-van-menh'" :result="result" />
@@ -80,14 +89,23 @@ onMounted(() => {
         <AvatarResult v-else-if="appSlug === 'tinh-cach-qua-avatar'" :result="result" />
         <Life2050Result v-else-if="appSlug === 'doi-song-2050'" :result="result" />
         <CrushResult v-else-if="appSlug === 'crush-nghi-gi'" :result="result" />
+        <AnimalResult v-else-if="appSlug === 'dong-vat-cua-ban'" :result="result" />
+        <MultiverseResult v-else-if="appSlug === 'vu-tru-khac'" :result="result" />
+        <MovieCharacterResult v-else-if="appSlug === 'nhan-vat-phim'" :result="result" />
+        <FutureLoverResult v-else-if="appSlug === 'nguoi-yeu-tuong-lai'" :result="result" />
+        <RedFlagResult v-else-if="appSlug === 'red-flag-green-flag'" :result="result" />
+        <SocialScoreResult v-else-if="appSlug === 'cham-anh-social'" :result="result" />
+        <AceCardResult v-else-if="appSlug === 'at-chu-bai'" :result="result" />
+        <PersonalityDNAResult v-else-if="appSlug === 'personality-dna'" :result="result" />
+        <DuoMatchResult v-else-if="appSlug === 'do-hop-doi'" :result="result" />
       </ResultCardWrapper>
-      
+
       <p class="text-dimmed text-xs mt-6 text-center">
         ⚠️ Kết quả chỉ mang tính chất giải trí. Không có giá trị khoa học.
       </p>
     </div>
 
-    <div class="max-w-lg mx-auto mt-8">
+    <div :class="[appSlug === 'do-hop-doi' ? 'max-w-2xl' : 'max-w-lg', 'mx-auto mt-8']">
       <UButton
         to="/"
         label="🏠 Khám phá thêm mini-app khác"

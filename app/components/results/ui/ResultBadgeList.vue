@@ -28,7 +28,7 @@ const badgeColor = computed(() => {
       :size="size || 'md'" 
       :color="badgeColor as any" 
       :variant="variant || 'soft'" 
-      class="px-3 py-1.5 font-medium transition-all duration-300 hover:scale-105"
+      class="px-3 py-1.5 font-medium transition-all duration-300 hover:scale-105 whitespace-normal text-center leading-snug"
       :class="{
         'shadow-[0_0_10px_rgba(var(--color-primary-500),0.3)]': color === 'primary' && variant === 'soft',
         'shadow-[0_0_10px_rgba(var(--color-error-500),0.3)]': color === 'red' && variant === 'soft',

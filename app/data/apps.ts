@@ -7,6 +7,10 @@ export interface FormField {
   optional?: boolean
   multiple?: boolean
   allowOther?: boolean
+  group?: string
+  hint?: string
+  advanced?: boolean
+  showIf?: (formData: Record<string, any>) => boolean
 }
 
 export interface MiniApp {
@@ -60,13 +64,39 @@ const bloodTypeOptions = ['A', 'B', 'AB', 'O', 'Không rõ']
 const contactTimeOptions = ['Mới lướt qua đời nhau', 'Dưới 3 tháng', '3 - 6 tháng', 'Hơn 1 năm', 'Thanh mai trúc mã']
 
 // Mới cho Duo Match
-const relationshipTypeOptions = ['Crush (đơn phương)', 'Đang tìm hiểu / Mập mờ', 'Đang hẹn hò', 'Yêu nhau chính thức', 'Vợ/Chồng', 'Bạn thân', 'Đồng nghiệp/Bạn học', 'Oan gia ngõ hẹp', 'Mới chia tay']
+const relationshipTypeOptions = ['Crush (đơn phương)', 'Đang tìm hiểu / Mập mờ', 'Đang hẹn hò', 'Yêu nhau chính thức', 'Vợ/Chồng', 'Bạn thân', 'Đồng nghiệp / Đối tác', 'Oan gia ngõ hẹp', 'Mới chia tay / Người yêu cũ']
+const birthTimeOptions = [
+  'Không rõ',
+  'Giờ Tý (23h - 01h)',
+  'Giờ Sửu (01h - 03h)',
+  'Giờ Dần (03h - 05h)',
+  'Giờ Mão (05h - 07h)',
+  'Giờ Thìn (07h - 09h)',
+  'Giờ Tỵ (09h - 11h)',
+  'Giờ Ngọ (11h - 13h)',
+  'Giờ Mùi (13h - 15h)',
+  'Giờ Thân (15h - 17h)',
+  'Giờ Dậu (17h - 19h)',
+  'Giờ Tuất (19h - 21h)',
+  'Giờ Hợi (21h - 23h)'
+]
+const mainConcernOptions = [
+  'Tổng quan độ hợp & tiềm năng phát triển lâu dài',
+  'Có nên chủ động tiến tới / tỏ tình lúc này không?',
+  'Có hợp để tính chuyện kết hôn / sống chung không?',
+  'Làm sao hoá giải mâu thuẫn & khác biệt giữa hai đứa?',
+  'Họ có thật lòng / nghiêm túc với mình không?',
+  'Có hợp làm bạn thân lâu dài hoặc làm ăn chung không?',
+  'Còn duyên quay lại hoặc nên buông bỏ hẳn?'
+]
+const isNonRomantic = (f: Record<string, any>) => ['Bạn thân', 'Đồng nghiệp / Đối tác', 'Oan gia ngõ hẹp'].includes(f.relationshipType)
+const isRomantic = (f: Record<string, any>) => !isNonRomantic(f)
 const howMetOptions = ['Bạn bè giới thiệu', 'Cùng trường/công ty', 'App hẹn hò', 'MXH (Facebook, Insta...)', 'Tình cờ ngoài đời', 'Qua game online', 'Bạn từ nhỏ']
 const durationOptions = ['Chưa quen (mới biết mặt)', 'Dưới 1 tháng', '1-6 tháng', '6-12 tháng', '1-3 năm', 'Trên 3 năm', 'Thanh mai trúc mã']
 const conflictDuoOptions = ['Cãi nhau to rồi làm hoà', 'Cold war im lặng cả tuần', 'Một người nhường cho xong', 'Ngồi nói chuyện nghiêm túc', 'Gọi bạn bè vào phân xử']
-const personalityOptions = ['Hướng nội (I)', 'Hướng ngoại (E)', 'Lúc nội lúc ngoại', 'Bất ổn tuỳ mood']
+const personalityOptions = ['Hướng nội (I)', 'Hướng ngoại (E)', 'Cân bằng nội ngoại (Ambivert)', 'Bất ổn tuỳ mood']
 const personalityDetailOptions = ['Nhạy cảm, dễ xúc động', 'Lý trí, logic là trên hết', 'Quyết đoán, thích dẫn đầu', 'Hiền lành, hay nhường nhịn', 'Nóng tính nhưng mau hết giận', 'Lạnh lùng nhưng tình cảm bên trong', 'Hài hước, vô tư lạc quan', 'Cầu toàn, hay lo xa']
-const financePerspectiveOptions = ['Cùng tiết kiệm, cùng đầu tư', 'Ai xài tiền nấy, không can thiệp', 'Một người kiếm, một người quản', 'Cả hai đều xài không nghĩ', 'Hay mâu thuẫn về tiền bạc', 'Chưa bao giờ bàn về tiền']
+const financePerspectiveOptions = ['Cùng tiết kiệm, cùng đầu tư', 'Ai xài tiền nấy, sòng phẳng', 'Một người kiếm, một người quản', 'Cả hai đều xài không nghĩ', 'Hay mâu thuẫn về tiền bạc', 'Chưa bao giờ bàn về tiền']
 const familyImportanceOptions = ['Gia đình là số 1, ý kiến bố mẹ rất quan trọng', 'Coi trọng nhưng vẫn tự quyết', 'Độc lập hoàn toàn, ít phụ thuộc gia đình', 'Hai bên gia đình có nhiều khác biệt', 'Chưa ra mắt / chưa tiếp xúc gia đình']
 const futureVisionOptions = ['Cùng lên kế hoạch rõ ràng', 'Sống cho hiện tại, tương lai tính sau', 'Mỗi người mỗi hướng nhưng vẫn cố', 'Chưa bao giờ bàn về tương lai', 'Một người muốn ổn định, người kia thích tự do']
 const intimacyStyleOptions = ['Dính nhau 24/7, rất gần gũi', 'Cần không gian riêng nhưng vẫn thân mật', 'Ít thể hiện tình cảm bên ngoài', 'Một người cần nhiều hơn người kia', 'Chưa tới giai đoạn đó']
@@ -97,45 +127,57 @@ export const miniApps: MiniApp[] = [
   {
     slug: 'do-hop-doi',
     title: '💞 AI Độ Hợp Đôi',
-    description: 'Báo cáo tương thích toàn diện 15 phương diện cho bất kỳ mối quan hệ nào: Tình yêu, tình bạn, hay oan gia ngõ hẹp.',
+    description: 'Báo cáo tương thích toàn diện 15 phương diện: Tâm lý học, Thần số học chuẩn xác, Bát tự Ngũ hành & Cung Phi Bát Trạch.',
     icon: 'i-lucide-git-merge',
     category: '💘 Tình yêu & Mối quan hệ',
     badge: 'hot',
     formFields: [
-      // ═══ NHÓM 1: THÔNG TIN NGƯỜI 1 ═══
-      { key: 'name1', label: '👤 Tên của bạn', placeholder: 'VD: Minh Anh', type: 'text' },
-      { key: 'birthday1', label: 'Ngày sinh của bạn', type: 'date' },
-      { key: 'gender1', label: 'Giới tính của bạn', type: 'select', options: genderOptions },
-      { key: 'personality1', label: 'Xu hướng tính cách của bạn', type: 'select', options: personalityOptions, allowOther: true },
-      { key: 'personalityDetail1', label: 'Mô tả chi tiết hơn tính cách bạn', type: 'select', options: personalityDetailOptions, allowOther: true },
-      { key: 'loveLanguage1', label: 'Ngôn ngữ tình yêu của bạn', type: 'select', options: loveLanguageOptions, allowOther: true },
-      { key: 'stressReaction1', label: 'Khi stress nặng, bạn thường...', type: 'select', options: stressOptions, allowOther: true },
-      { key: 'photo1', label: 'Ảnh của bạn (Tuỳ chọn — để soi tướng phu thê)', type: 'image', optional: true },
+      // ═══ BƯỚC 1: NGỮ CẢNH & HỒ SƠ CỦA BẠN ═══
+      { key: 'relationshipType', label: '🔗 Mối quan hệ hiện tại giữa hai người', type: 'select', options: relationshipTypeOptions, allowOther: true, group: 'step1', hint: 'Chọn đúng loại quan hệ để hệ thống điều chỉnh góc phân tích phù hợp nhất' },
+      { key: 'name1', label: '👤 Tên của bạn', placeholder: 'VD: Minh Anh', type: 'text', group: 'step1' },
+      { key: 'birthday1', label: 'Ngày sinh Dương lịch của bạn', type: 'date', group: 'step1', hint: 'Tự động quy đổi Âm lịch, Can Chi, Mệnh Nạp Âm, Cung Phi & Số Chủ Đạo' },
+      { key: 'birthTime1', label: 'Giờ sinh của bạn (nếu biết)', type: 'select', options: birthTimeOptions, optional: true, group: 'step1' },
+      { key: 'gender1', label: 'Giới tính của bạn', type: 'select', options: genderOptions, group: 'step1', hint: 'Dùng để lập quẻ Cung Phi Bát Trạch (Đông/Tây Tứ Mệnh)' },
+      { key: 'personality1', label: 'Xu hướng tính cách của bạn', type: 'select', options: personalityOptions, allowOther: true, group: 'step1' },
+      { key: 'personalityDetail1', label: 'Nét tính cách nổi bật của bạn', type: 'select', options: personalityDetailOptions, allowOther: true, group: 'step1' },
+      { key: 'loveLanguage1', label: 'Ngôn ngữ tình yêu của bạn', type: 'select', options: loveLanguageOptions, allowOther: true, group: 'step1', showIf: isRomantic },
+      { key: 'stressReaction1', label: 'Khi áp lực hoặc stress nặng, bạn thường...', type: 'select', options: stressOptions, allowOther: true, group: 'step1' },
+      { key: 'photo1', label: 'Ảnh chân dung của bạn (để AI soi khí chất & tướng mạo)', type: 'image', optional: true, group: 'step1' },
 
-      // ═══ NHÓM 2: THÔNG TIN NGƯỜI 2 ═══
-      { key: 'name2', label: '👥 Tên đối phương', placeholder: 'VD: Hoàng Nam', type: 'text' },
-      { key: 'birthday2', label: 'Ngày sinh đối phương', type: 'date' },
-      { key: 'gender2', label: 'Giới tính đối phương', type: 'select', options: genderOptions },
-      { key: 'personality2', label: 'Xu hướng tính cách của họ', type: 'select', options: personalityOptions, allowOther: true },
-      { key: 'personalityDetail2', label: 'Mô tả chi tiết hơn tính cách họ', type: 'select', options: personalityDetailOptions, allowOther: true, optional: true },
-      { key: 'loveLanguage2', label: 'Ngôn ngữ tình yêu của họ (nếu biết)', type: 'select', options: loveLanguageOptions, allowOther: true, optional: true },
-      { key: 'stressReaction2', label: 'Khi họ stress, họ thường... (nếu biết)', type: 'select', options: stressOptions, allowOther: true, optional: true },
-      { key: 'photo2', label: 'Ảnh đối phương (Tuỳ chọn)', type: 'image', optional: true },
+      // ═══ BƯỚC 2: HỒ SƠ ĐỐI PHƯƠNG ═══
+      { key: 'name2', label: '👥 Tên đối phương', placeholder: 'VD: Hoàng Nam', type: 'text', group: 'step2' },
+      { key: 'birthday2', label: 'Ngày sinh Dương lịch đối phương', type: 'date', group: 'step2' },
+      { key: 'birthTime2', label: 'Giờ sinh đối phương (nếu biết)', type: 'select', options: birthTimeOptions, optional: true, group: 'step2' },
+      { key: 'gender2', label: 'Giới tính đối phương', type: 'select', options: genderOptions, group: 'step2' },
+      { key: 'personality2', label: 'Xu hướng tính cách của họ', type: 'select', options: personalityOptions, allowOther: true, group: 'step2' },
+      { key: 'personalityDetail2', label: 'Nét tính cách nổi bật của họ', type: 'select', options: personalityDetailOptions, allowOther: true, optional: true, group: 'step2' },
+      { key: 'loveLanguage2', label: 'Ngôn ngữ tình yêu của họ (nếu biết)', type: 'select', options: loveLanguageOptions, allowOther: true, optional: true, group: 'step2', showIf: isRomantic },
+      { key: 'stressReaction2', label: 'Khi họ stress, họ thường... (nếu biết)', type: 'select', options: stressOptions, allowOther: true, optional: true, group: 'step2' },
+      { key: 'photo2', label: 'Ảnh đối phương (để soi tướng hợp đôi)', type: 'image', optional: true, group: 'step2' },
 
-      // ═══ NHÓM 3: MỐI QUAN HỆ ═══
-      { key: 'relationshipType', label: '🔗 Mối quan hệ hiện tại', type: 'select', options: relationshipTypeOptions, allowOther: true },
-      { key: 'howMet', label: 'Hai người quen nhau bằng cách nào?', type: 'select', options: howMetOptions, allowOther: true },
-      { key: 'duration', label: 'Đã quen nhau bao lâu?', type: 'select', options: durationOptions, allowOther: true },
-      { key: 'conflictStyle', label: 'Khi xảy ra bất đồng, cả hai thường...', type: 'select', options: conflictDuoOptions, allowOther: true },
-      { key: 'financePerspective', label: 'Quan điểm tài chính của cả hai', type: 'select', options: financePerspectiveOptions, allowOther: true, optional: true },
-      { key: 'familyImportance', label: 'Mức độ coi trọng gia đình', type: 'select', options: familyImportanceOptions, allowOther: true, optional: true },
-      { key: 'futureVision', label: 'Tầm nhìn tương lai chung', type: 'select', options: futureVisionOptions, allowOther: true, optional: true },
-      { key: 'intimacyStyle', label: 'Mức độ gần gũi / thân mật', type: 'select', options: intimacyStyleOptions, allowOther: true, optional: true },
-      { key: 'childrenView', label: 'Quan điểm về con cái', type: 'select', options: childrenViewOptions, allowOther: true, optional: true },
-      { key: 'admire', label: 'Điều bạn thích / ngưỡng mộ nhất ở họ?', placeholder: 'VD: Cười duyên, sống có trách nhiệm...', type: 'text' },
-      { key: 'annoy', label: 'Điều khiến bạn khó chịu nhất ở họ?', placeholder: 'VD: Hay trễ hẹn, ít nói...', type: 'text' }
+      // ═══ BƯỚC 3: ĐỘNG LỰC & ĐIỀU TRĂN TRỞ ═══
+      { key: 'howMet', label: 'Hai người quen nhau bằng cách nào?', type: 'select', options: howMetOptions, allowOther: true, group: 'step3' },
+      { key: 'duration', label: 'Đã quen / gắn bó bao lâu?', type: 'select', options: durationOptions, allowOther: true, group: 'step3' },
+      { key: 'conflictStyle', label: 'Khi xảy ra bất đồng, cả hai thường...', type: 'select', options: conflictDuoOptions, allowOther: true, group: 'step3' },
+      { key: 'mainConcern', label: '🎯 Điều bạn băn khoăn muốn AI giải đáp nhất lúc này?', type: 'select', options: mainConcernOptions, allowOther: true, group: 'step3' },
+      { key: 'admire', label: 'Điều bạn thích / ấn tượng nhất ở họ?', placeholder: 'VD: Sống có trách nhiệm, cười duyên, thông minh...', type: 'text', group: 'step3' },
+      { key: 'annoy', label: 'Điều khiến bạn khó chịu / lấn cấn nhất ở họ?', placeholder: 'VD: Hay im lặng khi cãi nhau, hay trễ hẹn, hơi kiểm soát...', type: 'text', group: 'step3' },
+
+      // Tuỳ chọn nâng cao trong Bước 3
+      { key: 'financePerspective', label: 'Quan điểm tiền bạc của cả hai', type: 'select', options: financePerspectiveOptions, allowOther: true, optional: true, group: 'step3', advanced: true },
+      { key: 'futureVision', label: 'Tầm nhìn tương lai chung', type: 'select', options: futureVisionOptions, allowOther: true, optional: true, group: 'step3', advanced: true },
+      { key: 'familyImportance', label: 'Mức độ ảnh hưởng từ gia đình hai bên', type: 'select', options: familyImportanceOptions, allowOther: true, optional: true, group: 'step3', advanced: true, showIf: isRomantic },
+      { key: 'intimacyStyle', label: 'Mức độ gần gũi / thân mật', type: 'select', options: intimacyStyleOptions, allowOther: true, optional: true, group: 'step3', advanced: true, showIf: isRomantic },
+      { key: 'childrenView', label: 'Quan điểm về con cái', type: 'select', options: childrenViewOptions, allowOther: true, optional: true, group: 'step3', advanced: true, showIf: isRomantic }
     ],
-    loadingTexts: ['Đang tính toán thiên can địa chi...', 'Đang soi ngũ hành sinh khắc...', 'Phân tích 15 phương diện tương thích...', 'Đang đo lường độ chịu đựng lẫn nhau...', 'Đang giải mã cung Phu Thê...', 'Đang dự đoán tương lai mối quan hệ...']
+    loadingTexts: [
+      'Đang quy đổi Lịch Âm & lập Bát Tự Can Chi...',
+      'Đang tính Thần Số Học & Cung Phi Bát Trạch...',
+      'Đang soi Ngũ Hành Nạp Âm & Du Niên...',
+      'Đang giải mã 15 phương diện tâm lý tương thích...',
+      'Đang đối chiếu điểm sáng & vùng xung đột tiềm ẩn...',
+      'Đang tổng hợp báo cáo hợp đôi hoàn chỉnh...'
+    ]
   },
   {
     slug: 'at-chu-bai',

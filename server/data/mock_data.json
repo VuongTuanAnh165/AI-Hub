@@ -524,8 +524,14 @@
     {
       "title": "Bão Cấp 12 Gặp Núi Lửa Phun Trào",
       "emoji": "🌋",
-      "overallScore": 85,
-      "verdict": "Oan gia ngõ hẹp nhưng không thể sống thiếu nhau",
+      "overallScore": 77,
+      "subScores": {
+        "psychology": 76,
+        "practical": 77,
+        "cosmic": 78
+      },
+      "verdict": "Oan gia ngõ hẹp nhưng sức hút mạnh đến mức khó rời nhau",
+      "coreQuestionAnswer": "Mối quan hệ này có nền tảng thu hút và tiềm năng đi xa rất rõ ràng nhờ sự bù trừ giữa lý trí và cảm xúc. Tuy nhiên, điểm nghẽn lớn nhất nằm ở cách xử lý bất đồng khi một người muốn đối thoại thẳng thắn còn người kia lại thu mình im lặng. Nếu cả hai thiết lập được quy tắc trao đổi bình tĩnh trong 24 giờ, cặp đôi hoàn toàn có thể đi đường dài.",
       "compatibilityBreakdown": [
         { "name": "Tính cách & Bản chất", "score": 90, "icon": "i-lucide-brain", "color": "purple", "comment": "Hai thỏi nam châm trái dấu hút nhau cực mạnh. Một người sống theo trực giác và cảm xúc, người kia lại dựa vào logic và thực tế. Sự khác biệt này tạo ra sức hấp dẫn ban đầu rất lớn, nhưng về lâu dài sẽ cần cả hai học cách tôn trọng góc nhìn của đối phương." },
         { "name": "Cảm xúc & Nhu cầu tình cảm", "score": 88, "icon": "i-lucide-heart", "color": "pink", "comment": "Cả hai đều rất tình cảm theo cách riêng. Người 1 thích được lắng nghe và chia sẻ cảm xúc sâu sắc, Người 2 lại thể hiện tình yêu qua hành động cụ thể như nấu ăn, mua quà. Nếu cả hai hiểu được ngôn ngữ tình yêu của nhau thì sẽ cực kỳ ngọt ngào." },
@@ -547,30 +553,30 @@
         "person1": {
           "title": "Chiến Binh Cảm Xúc",
           "emoji": "🎭",
-          "zodiacSign": "Thiên Yết ♏",
-          "chineseZodiac": "Rồng Hoả 🐉🔥",
-          "lifePath": "Số 7 — Kẻ Tìm Kiếm Sự Thật",
-          "yinYang": "Âm — Năng lượng hướng nội, trầm lắng nhưng mãnh liệt bên trong",
-          "element": "Thuỷ 💧 — Sâu sắc, linh hoạt, dễ thích nghi nhưng cũng dễ cuốn trôi mọi thứ",
-          "traits": ["Nhạy cảm", "Nhớ dai thù vặt", "Yêu hết mình", "Trực giác mạnh", "Hay overthink"],
-          "loveLanguage": "Dành thời gian chất lượng — Cần được đối phương hiện diện cả thể chất lẫn tinh thần, không phải ngồi cạnh mà lướt điện thoại",
-          "attachmentStyle": "Anxious (Lo lắng) — Có xu hướng cần sự xác nhận liên tục từ đối phương, dễ overthink khi không nhận được phản hồi",
-          "lovePattern": "Yêu rất mãnh liệt và toàn tâm toàn ý. Khi đã yêu thì sẵn sàng hy sinh mọi thứ nhưng cũng đòi hỏi sự đáp lại tương xứng. Có xu hướng kiểm soát mối quan hệ thông qua cảm xúc và dễ bị tổn thương khi cảm thấy không được coi trọng.",
-          "blindSpot": "Quá tin vào trực giác cá nhân mà bỏ qua logic thực tế. Có xu hướng đọc quá nhiều ý nghĩa vào những hành động nhỏ của đối phương, biến chuyện không có gì thành drama. Đôi khi sự nhạy cảm quá mức lại khiến người bên cạnh mệt mỏi vì phải đi nhón chân."
+          "zodiacSign": "Bọ Cạp ♏",
+          "chineseZodiac": "Canh Thìn 🐲",
+          "lifePath": "Số 7 — Người Tìm Kiếm Chân Lý",
+          "yinYang": "Dương — Năng lượng chủ động, thẳng thắn nhưng dễ bộc phát cảm xúc",
+          "element": "⚔️ Bạch Lạp Kim (Vàng trong nến)",
+          "traits": ["Nhạy cảm", "Trực giác mạnh", "Yêu hết mình", "Thích rõ ràng", "Hay overthink"],
+          "loveLanguage": "Dành thời gian chất lượng — Cần được đối phương hiện diện cả thể chất lẫn tinh thần, không phải ngồi cạnh mà lướt điện thoại.",
+          "attachmentStyle": "Anxious (Lo âu) — Có xu hướng cần sự xác nhận liên tục từ đối phương, dễ overthink khi không nhận được phản hồi.",
+          "lovePattern": "Yêu rất mãnh liệt và toàn tâm toàn ý. Khi đã yêu thì sẵn sàng hy sinh mọi thứ nhưng cũng đòi hỏi sự đáp lại tương xứng. Dễ bị tổn thương khi cảm thấy không được coi trọng.",
+          "blindSpot": "Quá tin vào suy diễn cá nhân mà bỏ qua bối cảnh thực tế. Đôi khi sự nhạy cảm quá mức lại khiến người bên cạnh cảm thấy áp lực vì phải dè chừng từng câu chữ."
         },
         "person2": {
           "title": "Tảng Băng Trôi Khó Hiểu",
           "emoji": "🧊",
           "zodiacSign": "Kim Ngưu ♉",
-          "chineseZodiac": "Trâu Đất 🐃🌍",
-          "lifePath": "Số 4 — Kẻ Kiến Tạo Sự Ổn Định",
+          "chineseZodiac": "Tân Tỵ 🐍",
+          "lifePath": "Số 6 — Người Chăm Sóc & Trách Nhiệm",
           "yinYang": "Âm — Ổn định, kiên nhẫn, chậm rãi nhưng vững chãi",
-          "element": "Thổ 🌍 — Đáng tin cậy, bền bỉ, nhưng đôi khi cứng nhắc và khó thay đổi",
-          "traits": ["Cứng đầu", "Thực tế", "Thích ăn ngon", "Trung thành tuyệt đối", "Ít nói nhưng làm nhiều"],
-          "loveLanguage": "Hành động chăm sóc — Thay vì nói 'anh yêu em' thì sẽ nấu cho bạn bát phở nóng lúc 2h sáng, hoặc lặng lẽ sửa cái vòi nước bị hỏng",
-          "attachmentStyle": "Avoidant (Né tránh) — Có xu hướng rút lui khi cảm thấy áp lực cảm xúc, cần thời gian và không gian riêng để xử lý",
-          "lovePattern": "Yêu chậm nhưng yêu bền. Không phải kiểu tỏ tình lãng mạn hoa mỹ nhưng sẽ luôn ở đó khi bạn cần. Thể hiện tình yêu qua sự chăm sóc thực tế hơn là lời nói, và có xu hướng coi mối quan hệ là một dự án dài hạn cần được đầu tư nghiêm túc.",
-          "blindSpot": "Tưởng mình im lặng là bao dung, thực ra đối phương phát điên vì sự vô tâm đó. Hay nghĩ rằng 'không nói gì = không có vấn đề gì', trong khi sự im lặng đang tích tụ bực tức cho cả hai. Cần học cách mở lời trước thay vì đợi mọi thứ tự giải quyết."
+          "element": "⚔️ Bạch Lạp Kim (Vàng trong nến)",
+          "traits": ["Cứng đầu", "Thực tế", "Chu đáo âm thầm", "Trung thành", "Ít nói làm nhiều"],
+          "loveLanguage": "Hành động chăm sóc — Thay vì nói lời hoa mỹ thì sẽ âm thầm lo từng bữa ăn, sửa giúp đồ hỏng hoặc xuất hiện đúng lúc bạn cần.",
+          "attachmentStyle": "Avoidant (Né tránh) — Có xu hướng rút lui khi cảm thấy áp lực cảm xúc, cần thời gian và không gian riêng để xử lý.",
+          "lovePattern": "Yêu chậm nhưng yêu bền. Không phải kiểu tỏ tình lãng mạn nhưng coi trọng cam kết thực tế và luôn hướng đến sự ổn định dài lâu.",
+          "blindSpot": "Tưởng mình im lặng là nhường nhịn, thực ra đối phương phát điên vì sự thiếu phản hồi đó. Cần học cách mở lời trước thay vì đợi mọi thứ tự nguội."
         }
       },
       "dynamicAnalysis": "Một người lúc nào cũng rực lửa và đòi hỏi sự kết nối sâu sắc, một người lại lỳ lợm, thực tế và ít bộc lộ. Cán cân quyền lực liên tục đảo chiều vì cả hai đều bướng: Người 1 dẫn dắt bằng cảm xúc, Người 2 dẫn dắt bằng sự im lặng chiến lược. Điều Người 1 ngưỡng mộ — sự ổn định của Người 2 — chính là thứ họ thiếu. Và điều họ khó chịu — sự cứng nhắc — lại là biểu hiện của cùng một đặc tính đó. Kiểu gắn bó Anxious (Người 1) gặp Avoidant (Người 2) tạo ra vòng lặp đuổi-trốn kinh điển: càng đuổi càng trốn, càng trốn càng đuổi.",
@@ -583,16 +589,18 @@
         "longevity": "Tiềm năng bền lâu rất cao nếu vượt qua được 2-3 năm đầu. Bọ Cạp-Kim Ngưu là một trong những cặp đối cung có khả năng đi đường dài nhất trong chiêm tinh học, vì cả hai đều coi trọng sự cam kết. Thử thách lớn nhất là giai đoạn quyền lực — khi cả hai đều muốn kiểm soát mối quan hệ theo cách riêng. Vượt qua giai đoạn đó, mối quan hệ sẽ ngày càng sâu sắc và bền vững."
       },
       "cosmicAnalysis": {
-        "zodiacMatch": "Bọ Cạp và Kim Ngưu là cặp ĐỐI CUNG trên vòng hoàng đạo — đây là kiểu hợp mạnh nhất nhưng cũng thử thách nhất. Như hai mặt của một đồng xu, họ phản chiếu những gì đối phương thiếu. Nước (Bọ Cạp) tưới Đất (Kim Ngưu) tạo nên mảnh đất màu mỡ — rất hợp để 'trồng trọt' một mối quan hệ bền vững.",
-        "zodiacElement": "💧 Thuỷ × 🌍 Thổ = Bùn Lầy Nhão Nhoẹt (Nhưng Màu Mỡ). Thuỷ nuôi dưỡng Thổ nhưng quá nhiều nước sẽ biến đất thành bùn.",
-        "chineseZodiacMatch": "Rồng (Thìn) gặp Trâu (Sửu): Theo Lục Xung thì Thìn-Sửu không xung trực tiếp, nhưng trong Tam Hợp Thổ, Sửu thuộc bộ Tỵ-Dậu-Sửu, còn Thìn thuộc bộ Thân-Tý-Thìn. Hai bộ khác nhau nên không có lực hợp mạnh tự nhiên. Cả hai đều có sừng và thích 'húc' nhau — cần ai đó chịu nhường trước.",
-        "wuxingAnalysis": "Người 1 mệnh Thuỷ, Người 2 mệnh Thổ. Theo ngũ hành, Thổ KHẮC Thuỷ (đất đắp đê chặn nước). Điều này nghĩa là Người 2 có xu hướng 'kiểm soát' hoặc 'kìm hãm' Người 1 một cách tự nhiên. Tuy nhiên, nếu Thuỷ đủ mạnh thì có thể xói mòn Thổ — tức Người 1 có khả năng thay đổi Người 2 qua thời gian bằng sự kiên trì.",
-        "yinYangBalance": "Cả hai đều mang năng lượng Âm — tức là cặp đôi Âm-Âm. Ưu điểm: Cả hai đều biết lắng nghe, không quá ồn ào. Nhược điểm: Thiếu năng lượng Dương dẫn dắt có thể khiến mối quan hệ trì trệ, thiếu quyết đoán khi cần ra quyết định lớn.",
-        "numerologyInsight": "Số 7 (Người 1) — Kẻ tìm kiếm sự thật, trực giác mạnh, thiên về tâm linh. Số 4 (Người 2) — Kẻ xây dựng, thực tế, kỷ luật. Số 7 và Số 4 cộng lại = 11, một Master Number trong thần số học, tượng trưng cho sự giác ngộ và trực giác cao. Khi hai người kết hợp, họ có tiềm năng tạo ra điều phi thường nếu vượt qua được sự khác biệt bề mặt.",
-        "ageGapVerdict": "Cách nhau 2 tuổi: Khoảng cách lý tưởng. Vừa đủ để tạo chút chênh lệch trải nghiệm sống, vừa đủ gần để cùng thế hệ và hiểu nhau. Không có rào cản tuổi tác đáng kể.",
-        "marriagePalace": "Dựa trên phân tích cung Phu Thê, Người 1 (Bọ Cạp/Rồng Hoả) có xu hướng hôn nhân muộn — cần tìm đúng người mới chịu cam kết. Người 2 (Kim Ngưu/Trâu Đất) lại nghiêng về ổn định sớm. Nếu cả hai gặp nhau đúng thời điểm, hôn nhân có nền tảng vững chắc nhưng sẽ trải qua ít nhất 1-2 biến cố lớn trước khi thực sự ổn định.",
-        "financialHarmony": "Khi kết đôi, tài lộc khá thuận lợi. Người 2 (Thổ) tạo nền tảng tài chính vững, Người 1 (Thuỷ) mang đến sự linh hoạt trong đầu tư. Tuy nhiên cần cẩn thận với xung đột Thổ-Thuỷ trong quản lý chi tiêu hàng ngày.",
-        "destinyPhases": "Giai đoạn thuận lợi nhất: Năm Tý, năm Thân (Thuỷ-Kim tương sinh hỗ trợ cả hai). Giai đoạn cần cẩn thận: Năm Mùi, năm Tuất (Thổ vượng khắc Thuỷ, Người 1 dễ gặp áp lực). Cứ khoảng 3-4 năm sẽ có một chu kỳ thử thách, nhưng sau mỗi lần vượt qua, mối quan hệ lại mạnh mẽ hơn."
+        "zodiacMatch": "Cặp đối cung trên vòng hoàng đạo — sức hút bổ khuyết cực mạnh như hai mặt của một đồng xu. Một bên mang chiều sâu nội tâm, bên kia mang lại sự vững chãi thực tế.",
+        "zodiacElement": "💧 Nước × 🌍 Đất = Mảnh đất màu mỡ nếu biết cân bằng nhịp cảm xúc.",
+        "chineseZodiacMatch": "Thiên Can bình hòa và Địa Chi không xung trực diện giúp hai người giữ được sự tôn trọng tự nhiên. Tuy nhiên cả hai đều có cá tính mạnh nên cần nhường nhịn nhau khi có va chạm.",
+        "wuxingAnalysis": "Hai mệnh đồng hành hỗ trợ nhau về tư duy và mục tiêu sống. Điểm cần lưu ý là khi cả hai cùng cứng đầu thì không ai chịu xuống nước trước.",
+        "batTrachVerdict": "Nếu rơi vào cung Diên Niên hoặc Sinh Khí thì rất vượng tình duyên và tài lộc; ngược lại nếu rơi vào cung hung như Ngũ Quỷ hoặc Lục Sát thì cần giữ bình tĩnh trong giao tiếp hàng ngày.",
+        "yinYangBalance": "Sự đan xen giữa Âm và Dương giúp mối quan hệ có người tiến người lùi, không bị quá nóng nảy hay quá trì trệ.",
+        "numerologyInsight": "Sự kết hợp giữa hai con số chủ đạo tạo ra lực cân bằng giữa chiều sâu nội tâm và trách nhiệm thực tế. Chỉ cần tránh kỳ vọng đối phương phải phản ứng giống hệt mình.",
+        "ageGapVerdict": "Khoảng cách tuổi tác tạo sự gần gũi về thế hệ, dễ hiểu ngôn ngữ sống của nhau nhưng cần giữ sự tôn trọng ngang hàng.",
+        "marriagePalace": "Cung Phu Thê có xu hướng gắn kết bền chặt nếu vượt qua được giai đoạn thử thách cái tôi ban đầu.",
+        "financialHarmony": "Tài lộc khi đồng hành tương đối vững vàng nếu phân công rõ vai trò quản lý chi tiêu và quỹ cá nhân.",
+        "destinyPhases": "Những năm đầu là giai đoạn cọ xát tính cách mạnh nhất; sau khi thống nhất được ranh giới chung, vận trình tình cảm sẽ ổn định rõ rệt.",
+        "faceReading": ""
       },
       "timeline": {
         "honeymoon": "Giai đoạn đầu đầy mê đắm và khám phá. Sức hút đối cung Bọ Cạp-Kim Ngưu tạo cảm giác 'tìm được nửa kia đời mình'. Cả hai sẽ dành hàng giờ nói chuyện, khám phá thế giới nội tâm của nhau.",

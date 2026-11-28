@@ -62,7 +62,7 @@ function copyShareLink() {
 </script>
 
 <template>
-  <div class="max-w-lg mx-auto">
+  <div :class="[slug === 'do-hop-doi' ? 'max-w-2xl' : 'max-w-lg', 'mx-auto']">
     <div ref="resultCardRef" class="p-6 sm:p-2 rounded-[2rem] mesh-card relative">
       <UCard class="glass border border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.5)] overflow-hidden relative backdrop-blur-xl bg-black/40">
         

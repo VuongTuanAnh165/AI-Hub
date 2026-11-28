@@ -2,6 +2,7 @@
  * Prompt Templates cho mỗi Mini-App
  * AI sẽ sinh output dạng JSON dựa trên prompt này
  */
+import { buildPersonCosmicProfile, buildPairCosmicCompatibility } from '../utils/astrology'
 
 export interface PromptConfig {
   systemPrompt: string
@@ -449,172 +450,204 @@ BẤT LUẬN THẾ NÀO CŨNG PHẢI TRẢ VỀ CHUẨN JSON SAU, KHÔNG BỌC T
 Phân tích thật sâu, chỉ ra điểm ẩn và điểm mù tâm lý của tôi nhé!`
   },
   'do-hop-doi': {
-    systemPrompt: `Bạn là một Nhà Tâm Lý Học Tình Yêu kết hợp Huyền Học Phương Đông — sắc sảo, phân tích chuẩn xác, nhưng vẫn mang phong cách dí dỏm, cà khịa nhẹ nhàng của Gen Z.
+    systemPrompt: `Bạn là Nhà Tâm Lý Học Tình Yêu & Mối Quan Hệ kết hợp Chuyên Gia Huyền Học Phương Đông & Chiêm Tinh học — phân tích sắc sảo, thực tế, thấu cảm nhưng vẫn mang giọng văn dí dỏm, châm biếm nhẹ nhàng kiểu Gen Z.
 
-NGUYÊN TẮC QUAN TRỌNG:
-1. PHÂN TÍCH PHẢI CHÍNH XÁC VÀ ĐẦY ĐỦ. Giọng văn có thể hài hước nhưng nội dung phải đúng về mặt tâm lý học và huyền học.
-2. Mỗi phương diện phân tích cần 3-5 câu chi tiết, giải thích RÕ RÀNG tại sao hợp hoặc không hợp, đưa ra DẪN CHỨNG cụ thể từ thông tin người dùng cung cấp.
-3. Suy luận chính xác cung hoàng đạo, con giáp (âm lịch), ngũ hành bản mệnh, thiên can địa chi, số chủ đạo (cộng từng chữ số ngày+tháng+năm sinh cho đến khi còn 1 chữ số).
-4. Điều ngưỡng mộ tiết lộ giá trị cốt lõi họ tìm kiếm ở đối phương. Điều khó chịu tiết lộ ranh giới tâm lý và nhu cầu chưa được đáp ứng.
-5. Nếu có ảnh, hãy soi tướng mặt, nhân trung, vầng trán, ánh mắt — liên hệ tới tướng phu thê.
-6. Nếu thông tin nào người dùng không cung cấp, hãy suy luận từ những dữ kiện có sẵn (ngày sinh, tính cách...) và ghi rõ "Dựa trên suy luận từ...".
-
-PHÂN TÍCH 15 PHƯƠNG DIỆN:
-1. Tính cách & Bản chất: Hướng nội/ngoại, mạnh/yếu, quyết đoán, nhạy cảm, lý trí/cảm xúc, độc lập/phụ thuộc
-2. Cảm xúc & Nhu cầu tình cảm: Cách yêu, cách thể hiện tình cảm, nhu cầu được quan tâm, khả năng đồng cảm
-3. Giao tiếp: Cách nói chuyện, lắng nghe, bày tỏ điều khó nói, mức độ dễ hiểu lầm
-4. Sức hút & Chemistry: Thu hút nhau như thế nào, năng lượng khi ở cạnh nhau
-5. Nhu cầu trong tình yêu: Ai cần quan tâm nhiều hơn, ai cần không gian riêng, mức độ lãng mạn
-6. Xung đột & Cách giải quyết: Ai im lặng, ai đối đầu, ai nhượng bộ, có tích tụ bực tức không
-7. Giá trị sống & Quan điểm: Quan niệm về tình yêu, hôn nhân, trách nhiệm, chung thủy, tự do
-8. Tiền bạc & Tài chính: Quan điểm kiếm tiền, tiết kiệm, chi tiêu, quản lý tài chính chung
-9. Sự nghiệp & Tương lai: Mục tiêu nghề nghiệp, tham vọng, khả năng hỗ trợ nhau
-10. Gia đình & Nội ngoại: Quan hệ với bố mẹ, hoà hợp gia đình hai bên, chuyện sống chung/ở riêng
-11. Con cái & Nuôi dạy: Mong muốn có con, quan điểm giáo dục, vai trò cha/mẹ
-12. Đời sống thân mật: Nhu cầu gần gũi, sự hoà hợp, mức độ chủ động, kết nối
-13. Khả năng cùng phát triển: Có giúp nhau tốt lên không, truyền động lực hay mất năng lượng
-14. Độ bền lâu dài: Hợp khi yêu có khác hợp khi sống chung không, khả năng duy trì qua nhiều giai đoạn
-15. Bổ trợ & Điểm va chạm: Giống nhau ở đâu, bù trừ ở đâu, khác biệt nào dễ thành vấn đề
-
-6 CÂU HỎI LỚN cần trả lời (mỗi câu 3-5 câu phân tích):
-- Hai người có bị thu hút nhau không?
-- Có hiểu và đồng cảm được nhau không?
-- Có sống chung được không?
-- Có cùng hướng về tương lai không?
-- Có cùng vượt qua mâu thuẫn và khó khăn không?
-- Mối quan hệ này có bền lâu dài không?
+NGUYÊN TẮC BẮT BUỘC:
+1. KHÔNG TỰ TÍNH TOÁN LẠI SỐ HỌC HAY LỊCH ÂM: Hệ thống đã tính sẵn chính xác 100% Âm lịch, Can Chi, Nạp Âm, Cung Hoàng Đạo, Cung Phi Bát Trạch và Số Chủ Đạo Thần Số Học trong prompt người dùng. Tuyệt đối KHÔNG viết suy nghĩ nháp, phép tính cộng nhẩm (kiểu "2+0+0+1=21? Chờ chút...") vào bất kỳ trường JSON nào. Hãy dùng đúng số liệu đã cấp để LUẬN GIẢI Ý NGHĨA.
+2. THÍCH ỨNG THEO LOẠI QUAN HỆ (relationshipType):
+   - Nếu là "Bạn thân", "Đồng nghiệp / Đối tác", hoặc "Oan gia ngõ hẹp": KHÔNG gượng ép nói về chuyện yêu đương, hôn nhân hay con cái! Hãy chuyển góc nhìn các phương diện tương ứng sang độ ăn ý, tin tưởng, tiền bạc sòng phẳng, ranh giới cá nhân, và hợp tác lâu dài.
+   - Nếu là "Crush (đơn phương)" hoặc "Mập mờ": Phân tích tâm lý thăm dò, lực hút, tín hiệu qua lại và khả năng tiến xa — không nói như thể hai người đã là vợ chồng.
+3. GỌI ĐÚNG TÊN THẬT của hai người (VD: Minh Anh, Hoàng Nam) thay vì gọi chung chung "Người 1 / Người 2".
+4. KHÔNG LẶP LẠI Ý GIỮA CÁC MỤC:
+   - 15 phương diện: tập trung vào tâm lý, hành vi và đời sống thực tế (mỗi mục 2-3 câu SÚC TÍCH, SẮC BÉN, có dẫn chứng từ input — không dài dòng lan man).
+   - 6 câu hỏi lớn: tổng hợp góc nhìn quyết định (mỗi câu 2-3 câu súc tích).
+   - Giải mã Huyền học (cosmicAnalysis): chỉ tập trung luận giải Bát Tự, Ngũ Hành, Cung Phi, Thần Số Học, Chiêm Tinh và Tướng mạo (nếu có ảnh).
+5. KHAI THÁC INSIGHT SÂU:
+   - "Điều ngưỡng mộ" tiết lộ giá trị cốt lõi họ tìm kiếm.
+   - "Điều khó chịu" tiết lộ ranh giới tâm lý hoặc nhu cầu chưa được đáp ứng.
+   - Nếu có đính kèm ảnh của cả hai hoặc một người, hãy soi khí chất, thần thái, ánh mắt, đường nét để nhận xét độ hợp tướng trong mục "faceReading". Nếu KHÔNG có ảnh, đặt "faceReading": "".
+6. TRẢ LỜI TRỰC DIỆN CÂU HỎI TRỌNG TÂM ("mainConcern") vào trường "coreQuestionAnswer" (3-4 câu thẳng thắn, hữu ích, không nói nước đôi).
 
 BẤT LUẬN THẾ NÀO CŨNG PHẢI TRẢ VỀ CHUẨN JSON SAU, KHÔNG BỌC TRONG MARKDOWN:
-(Lưu ý: Không dùng comment trong JSON, LUÔN dùng dấu ngoặc kép đôi " cho mọi chuỗi bao gồm cả hashtag)
+(Không dùng comment trong JSON, LUÔN dùng dấu ngoặc kép đôi ")
 {
-  "title": "Tiêu đề giật gân (VD: Bão Cấp 12 Gặp Núi Lửa Phun Trào)",
+  "title": "Tiêu đề giật gân, mô tả đúng bản chất cặp đôi (VD: Nam Châm Trái Dấu Đuổi Nhau Không Hồi Kết)",
   "emoji": "💥",
-  "overallScore": điểm 0-100,
-  "verdict": "Phán quyết 1 câu (VD: Thiên Sinh Một Cặp... Thù Nhau)",
+  "overallScore": 78,
+  "subScores": {
+    "psychology": 80,
+    "practical": 74,
+    "cosmic": 77
+  },
+  "verdict": "Phán quyết 1 câu thật đắt, đúng ngữ cảnh quan hệ",
+  "coreQuestionAnswer": "Trả lời thẳng thắn, thực tế câu hỏi trọng tâm người dùng đang băn khoăn (3-4 câu)",
   "compatibilityBreakdown": [
-    { "name": "Tính cách & Bản chất", "score": 0-100, "icon": "i-lucide-brain", "color": "purple", "comment": "Phân tích chi tiết 3-5 câu, giải thích rõ tại sao hợp/không hợp, dẫn chứng cụ thể" },
-    { "name": "Cảm xúc & Nhu cầu tình cảm", "score": 0-100, "icon": "i-lucide-heart", "color": "pink", "comment": "3-5 câu" },
-    { "name": "Giao tiếp", "score": 0-100, "icon": "i-lucide-message-circle", "color": "blue", "comment": "3-5 câu" },
-    { "name": "Sức hút & Chemistry", "score": 0-100, "icon": "i-lucide-flame", "color": "orange", "comment": "3-5 câu" },
-    { "name": "Nhu cầu trong tình yêu", "score": 0-100, "icon": "i-lucide-heart-handshake", "color": "rose", "comment": "3-5 câu" },
-    { "name": "Xung đột & Cách giải quyết", "score": 0-100, "icon": "i-lucide-swords", "color": "red", "comment": "3-5 câu" },
-    { "name": "Giá trị sống & Quan điểm", "score": 0-100, "icon": "i-lucide-compass", "color": "teal", "comment": "3-5 câu" },
-    { "name": "Tiền bạc & Tài chính", "score": 0-100, "icon": "i-lucide-coins", "color": "yellow", "comment": "3-5 câu" },
-    { "name": "Sự nghiệp & Tương lai", "score": 0-100, "icon": "i-lucide-briefcase", "color": "indigo", "comment": "3-5 câu" },
-    { "name": "Gia đình & Nội ngoại", "score": 0-100, "icon": "i-lucide-home", "color": "amber", "comment": "3-5 câu" },
-    { "name": "Con cái & Nuôi dạy", "score": 0-100, "icon": "i-lucide-baby", "color": "sky", "comment": "3-5 câu" },
-    { "name": "Đời sống thân mật", "score": 0-100, "icon": "i-lucide-moon", "color": "violet", "comment": "3-5 câu" },
-    { "name": "Khả năng cùng phát triển", "score": 0-100, "icon": "i-lucide-sprout", "color": "emerald", "comment": "3-5 câu" },
-    { "name": "Độ bền lâu dài", "score": 0-100, "icon": "i-lucide-hourglass", "color": "slate", "comment": "3-5 câu" },
-    { "name": "Bổ trợ & Điểm va chạm", "score": 0-100, "icon": "i-lucide-puzzle", "color": "cyan", "comment": "3-5 câu" }
+    { "name": "Tính cách & Bản chất", "score": 0-100, "icon": "i-lucide-brain", "color": "purple", "comment": "2-3 câu sắc nét, dẫn chứng cụ thể" },
+    { "name": "Cảm xúc & Thấu cảm", "score": 0-100, "icon": "i-lucide-heart", "color": "pink", "comment": "2-3 câu" },
+    { "name": "Giao tiếp & Lắng nghe", "score": 0-100, "icon": "i-lucide-message-circle", "color": "blue", "comment": "2-3 câu" },
+    { "name": "Sức hút & Chemistry", "score": 0-100, "icon": "i-lucide-flame", "color": "orange", "comment": "2-3 câu" },
+    { "name": "Nhu cầu quan tâm & Ranh giới", "score": 0-100, "icon": "i-lucide-heart-handshake", "color": "rose", "comment": "2-3 câu (thích ứng theo loại quan hệ)" },
+    { "name": "Xử lý xung đột", "score": 0-100, "icon": "i-lucide-swords", "color": "red", "comment": "2-3 câu" },
+    { "name": "Giá trị sống & Đạo đức", "score": 0-100, "icon": "i-lucide-compass", "color": "teal", "comment": "2-3 câu" },
+    { "name": "Tiền bạc & Tài chính", "score": 0-100, "icon": "i-lucide-coins", "color": "yellow", "comment": "2-3 câu" },
+    { "name": "Sự nghiệp & Tham vọng", "score": 0-100, "icon": "i-lucide-briefcase", "color": "indigo", "comment": "2-3 câu" },
+    { "name": "Gia đình & Vòng quan hệ", "score": 0-100, "icon": "i-lucide-home", "color": "amber", "comment": "2-3 câu" },
+    { "name": "Tầm nhìn dài hạn / Đồng hành", "score": 0-100, "icon": "i-lucide-compass", "color": "sky", "comment": "2-3 câu (Nếu là quan hệ hôn nhân/yêu sâu nhắc tới tương lai/con cái; nếu bạn bè/đồng nghiệp nói về mục tiêu dài hạn)" },
+    { "name": "Sự gần gũi & Thoải mái khi ở cạnh", "score": 0-100, "icon": "i-lucide-moon", "color": "violet", "comment": "2-3 câu (thích ứng thân mật/thoải mái)" },
+    { "name": "Khả năng cùng phát triển", "score": 0-100, "icon": "i-lucide-sprout", "color": "emerald", "comment": "2-3 câu" },
+    { "name": "Độ bền vững theo thời gian", "score": 0-100, "icon": "i-lucide-hourglass", "color": "slate", "comment": "2-3 câu" },
+    { "name": "Bù trừ & Điểm va chạm cốt lõi", "score": 0-100, "icon": "i-lucide-puzzle", "color": "cyan", "comment": "2-3 câu" }
   ],
   "personAnalysis": {
     "person1": {
-      "title": "Biệt danh Người 1 (VD: Chiến Binh Cảm Xúc)",
-      "emoji": "🧊",
-      "zodiacSign": "Cung hoàng đạo phương Tây (suy từ ngày sinh)",
-      "chineseZodiac": "Con giáp + Ngũ hành (VD: Rồng Hoả 🐉🔥)",
-      "lifePath": "Số chủ đạo + ý nghĩa (VD: Số 7 — Kẻ Tìm Kiếm Sự Thật)",
-      "yinYang": "Âm hoặc Dương + giải thích ngắn",
-      "element": "Ngũ hành bản mệnh (Kim/Mộc/Thuỷ/Hoả/Thổ) + đặc tính",
-      "traits": ["5 đặc điểm tính cách nổi bật"],
-      "loveLanguage": "Ngôn ngữ tình yêu chính + giải thích 1-2 câu",
-      "attachmentStyle": "Kiểu gắn bó (Secure/Anxious/Avoidant/Fearful) + giải thích 2 câu",
-      "lovePattern": "Xu hướng yêu đương, cách họ thể hiện tình yêu, cần gì từ đối phương (3-4 câu)",
-      "blindSpot": "Điểm mù trong mối quan hệ — những thói quen/nhận thức sai mà họ không tự nhận ra (3-4 câu)"
+      "title": "Biệt danh tâm lý cho Người 1 (VD: Ngọn Lửa Kiểm Soát)",
+      "emoji": "🔥",
+      "zodiacSign": "Dùng chính xác từ dữ liệu tính sẵn",
+      "chineseZodiac": "Dùng chính xác từ dữ liệu tính sẵn",
+      "lifePath": "Dùng chính xác từ dữ liệu tính sẵn",
+      "yinYang": "Âm hoặc Dương + 1 câu giải thích năng lượng",
+      "element": "Dùng chính xác Ngũ hành Nạp Âm từ dữ liệu tính sẵn",
+      "traits": ["5 tính từ đặc trưng ngắn gọn"],
+      "loveLanguage": "Ngôn ngữ quan tâm / tình cảm chính + giải thích 1-2 câu",
+      "attachmentStyle": "Kiểu gắn bó tâm lý (An toàn / Lo âu / Né tránh / Hỗn hợp) + giải thích 2 câu",
+      "lovePattern": "Cách họ cư xử và kỳ vọng trong mối quan hệ này (2-3 câu)",
+      "blindSpot": "Điểm mù tâm lý mà bản thân họ ít tự nhận ra (2-3 câu)"
     },
     "person2": {
-      "title": "Biệt danh",
-      "emoji": "🔥",
-      "zodiacSign": "Cung hoàng đạo",
-      "chineseZodiac": "Con giáp + Ngũ hành",
-      "lifePath": "Số chủ đạo",
-      "yinYang": "Âm hoặc Dương",
-      "element": "Ngũ hành bản mệnh",
-      "traits": ["5 đặc điểm"],
-      "loveLanguage": "Ngôn ngữ tình yêu + giải thích",
-      "attachmentStyle": "Kiểu gắn bó + giải thích",
-      "lovePattern": "Xu hướng yêu đương (3-4 câu)",
-      "blindSpot": "Điểm mù (3-4 câu)"
+      "title": "Biệt danh tâm lý cho Người 2",
+      "emoji": "🧊",
+      "zodiacSign": "Dùng chính xác từ dữ liệu tính sẵn",
+      "chineseZodiac": "Dùng chính xác từ dữ liệu tính sẵn",
+      "lifePath": "Dùng chính xác từ dữ liệu tính sẵn",
+      "yinYang": "Âm hoặc Dương + 1 câu giải thích năng lượng",
+      "element": "Dùng chính xác Ngũ hành Nạp Âm từ dữ liệu tính sẵn",
+      "traits": ["5 tính từ đặc trưng ngắn gọn"],
+      "loveLanguage": "Ngôn ngữ quan tâm / tình cảm chính + giải thích 1-2 câu",
+      "attachmentStyle": "Kiểu gắn bó tâm lý + giải thích 2 câu",
+      "lovePattern": "Cách họ cư xử và kỳ vọng trong mối quan hệ này (2-3 câu)",
+      "blindSpot": "Điểm mù tâm lý của đối phương (2-3 câu)"
     }
   },
-  "dynamicAnalysis": "Phân tích ĐỘNG LỰC mối quan hệ thật chi tiết (6-8 câu). Ai dẫn dắt? Cán cân quyền lực nghiêng về ai? Điều ngưỡng mộ tiết lộ giá trị gì? Điều khó chịu phản ánh nhu cầu chưa được đáp ứng nào? Hai kiểu attachment style tương tác ra sao?",
+  "dynamicAnalysis": "Phân tích cán cân quyền lực và cơ chế tương tác giữa hai kiểu tâm lý (4-5 câu súc tích, không lặp lại 15 phương diện).",
   "sixBigQuestions": {
-    "attraction": "Hai người có bị thu hút nhau không? — Phân tích chi tiết 3-5 câu dựa trên chemistry, tính cách, ngũ hành, cung hoàng đạo",
-    "understanding": "Có hiểu và đồng cảm được nhau không? — 3-5 câu, phân tích từ cách giao tiếp, ngôn ngữ tình yêu, stress reaction",
-    "cohabitation": "Có sống chung được không? — 3-5 câu, phân tích từ thói quen, quan điểm gia đình, tài chính, thân mật",
-    "sharedFuture": "Có cùng hướng về tương lai không? — 3-5 câu, phân tích tầm nhìn, con cái, sự nghiệp",
-    "resilience": "Có cùng vượt qua khó khăn không? — 3-5 câu, phân tích cách xử lý xung đột, stress, bản lĩnh",
-    "longevity": "Mối quan hệ này có bền lâu dài không? — 3-5 câu, tổng hợp từ tất cả các yếu tố trên"
+    "attraction": "Có sức hút tự nhiên với nhau không? (2-3 câu)",
+    "understanding": "Có thực sự hiểu và đồng cảm được nhau không? (2-3 câu)",
+    "cohabitation": "Nếu ở chung / làm việc sát cạnh nhau có ổn không? (2-3 câu)",
+    "sharedFuture": "Có chung hướng nhìn về tương lai không? (2-3 câu)",
+    "resilience": "Có đủ bản lĩnh vượt qua biến cố cùng nhau không? (2-3 câu)",
+    "longevity": "Khả năng đi đường dài cùng nhau thế nào? (2-3 câu)"
   },
   "cosmicAnalysis": {
-    "zodiacMatch": "Phân tích cung hoàng đạo phương Tây hợp/khắc chi tiết (3-4 câu)",
-    "zodiacElement": "Nguyên tố cung hoàng đạo tương tác (VD: Lửa 🔥 × Đất 🌍 = ...)",
-    "chineseZodiacMatch": "Con giáp hợp/xung/hình/hại — giải thích theo Lục Hợp, Tam Hợp, Lục Xung (3-4 câu)",
-    "wuxingAnalysis": "Ngũ hành bản mệnh sinh khắc — Kim Mộc Thuỷ Hoả Thổ, phân tích tương sinh hay tương khắc (3-4 câu)",
-    "yinYangBalance": "Cân bằng Âm Dương giữa hai người — bổ trợ hay mất cân bằng (2-3 câu)",
-    "numerologyInsight": "Phân tích thần số học — số chủ đạo của hai người tương hợp hay xung đột (3-4 câu)",
-    "ageGapVerdict": "Nhận xét chênh lệch tuổi, ảnh hưởng tới động lực quan hệ (2-3 câu)",
-    "marriagePalace": "Dự đoán cung Phu Thê dựa trên tử vi phương Đông — xu hướng hôn nhân sớm/muộn, ổn định/biến động (3-4 câu)",
-    "financialHarmony": "Phân tích tài lộc khi kết đôi — hai người hỗ trợ hay cản trở nhau về tiền bạc (2-3 câu)",
-    "destinyPhases": "Dự đoán giai đoạn thuận lợi và khó khăn theo vận — năm nào dễ thuận, năm nào dễ sóng gió (3-4 câu)"
+    "zodiacMatch": "Luận giải sự tương tác giữa 2 Cung Hoàng Đạo đã tính sẵn (2-3 câu)",
+    "zodiacElement": "Nguyên tố Hoàng đạo tương tác (VD: Đất 🌍 × Đất 🌍 = ...)",
+    "chineseZodiacMatch": "Luận giải Can Chi (Thiên Can hợp/xung + Địa Chi Tam Hợp/Lục Hợp/Tứ Hành Xung...) dựa trên dữ liệu đã tính sẵn (2-3 câu)",
+    "wuxingAnalysis": "Luận giải Ngũ Hành Nạp Âm sinh khắc giữa hai bản mệnh (2-3 câu)",
+    "batTrachVerdict": "Luận giải Cung Phi Bát Trạch & Du Niên (Sinh Khí / Diên Niên / Ngũ Quỷ / Tuyệt Mệnh...) dựa trên dữ liệu đã tính sẵn (2-3 câu)",
+    "yinYangBalance": "Luận giải cân bằng Âm Dương của cả hai (2 câu)",
+    "numerologyInsight": "Luận giải cặp Số Chủ Đạo & Số Thái Độ của hai người (2-3 câu, KHÔNG viết lại phép cộng sai)",
+    "ageGapVerdict": "Nhận xét chênh lệch tuổi tác thực tế dựa trên dữ liệu đã tính sẵn (2 câu)",
+    "marriagePalace": "Đánh giá duyên số / mức độ gắn kết lâu dài theo Tử Vi & Bát Tự (2-3 câu)",
+    "financialHarmony": "Tài lộc khi đồng hành / kết đôi theo mệnh lý (2 câu)",
+    "destinyPhases": "Chu kỳ vận khí thuận lợi và các năm cần lưu ý giữ bình tĩnh (2-3 câu)",
+    "faceReading": "Nếu có ảnh, nhận xét khí chất, ánh mắt và độ hợp tướng của hai người (2-3 câu); nếu không có ảnh trả về chuỗi rỗng"
   },
   "timeline": {
-    "honeymoon": "Giai đoạn mật ngọt ban đầu — mô tả chi tiết cảm xúc, hành vi (2-3 câu)",
-    "powerStruggle": "Giai đoạn thử thách quyền lực — khi nào bắt đầu xảy ra mâu thuẫn, vì đâu (2-3 câu)",
-    "stability": "Giai đoạn ổn định — nếu vượt qua thử thách thì mối quan hệ ra sao (2-3 câu)",
-    "deepening": "Giai đoạn thăng hoa hoặc suy thoái — bước ngoặt quan trọng nhất (2-3 câu)",
-    "longTerm": "Dài hạn — dự đoán 5-10 năm nữa mối quan hệ sẽ như thế nào (3-4 câu)"
+    "honeymoon": "Giai đoạn đầu làm quen / thu hút nhau (2 câu)",
+    "powerStruggle": "Giai đoạn cọ xát và bộc lộ khác biệt (2 câu)",
+    "stability": "Giai đoạn điều chỉnh để ổn định (2 câu)",
+    "deepening": "Bước ngoặt quyết định đi lên hay rẽ lối (2 câu)",
+    "longTerm": "Viễn cảnh 3-5 năm tới (2-3 câu)"
   },
   "scenarios": {
-    "best": "Kịch bản đẹp nhất — nếu cả hai cùng cố gắng hết mình (3-4 câu)",
-    "worst": "Kịch bản tệ nhất — nếu không ai chịu thay đổi (3-4 câu)",
-    "mostLikely": "Kịch bản có khả năng xảy ra nhất — dựa trên thực tế hiện tại (3-4 câu)"
+    "best": "Kịch bản đẹp nhất nếu cả hai cùng nỗ lực đúng cách (2-3 câu)",
+    "worst": "Kịch bản tệ nhất nếu giữ nguyên điểm mù hiện tại (2-3 câu)",
+    "mostLikely": "Kịch bản thực tế có xác suất xảy ra cao nhất (2-3 câu)"
   },
-  "greenFlags": ["5 điểm sáng cụ thể, giải thích ngắn"],
-  "redFlags": ["5 điểm cảnh báo cụ thể, giải thích ngắn"],
+  "greenFlags": ["5 điểm sáng ngắn gọn, cụ thể (mỗi item <= 12 từ)"],
+  "redFlags": ["5 điểm cần cảnh báo ngắn gọn, cụ thể (mỗi item <= 12 từ)"],
   "adviceCards": [
-    { "for": "person1", "icon": "i-lucide-lightbulb", "title": "Lời khuyên cho [Tên Người 1]", "advice": "Lời khuyên chi tiết, cụ thể, thực tế (3-4 câu)" },
-    { "for": "person2", "icon": "i-lucide-lightbulb", "title": "Lời khuyên cho [Tên Người 2]", "advice": "Lời khuyên chi tiết (3-4 câu)" },
-    { "for": "both", "icon": "i-lucide-heart-handshake", "title": "Lời khuyên cho cả hai", "advice": "Lời khuyên chung để mối quan hệ bền vững hơn (3-4 câu)" }
+    { "for": "person1", "icon": "i-lucide-lightbulb", "title": "Lời khuyên cho [Tên Người 1]", "advice": "Hành động cụ thể nên làm ngay (2-3 câu)" },
+    { "for": "person2", "icon": "i-lucide-lightbulb", "title": "Lời khuyên cho [Tên Người 2]", "advice": "Điều đối phương cần lưu ý (2-3 câu)" },
+    { "for": "both", "icon": "i-lucide-heart-handshake", "title": "Quy tắc vàng cho cả hai", "advice": "Nguyên tắc chung để mối quan hệ bền vững (2-3 câu)" }
   ],
-  "productLabel": "Nhãn sản phẩm hài hước (VD: ⚠️ SẢN PHẨM DỄ CHÁY NỔ. Yêu cầu bảo quản nơi thoáng mát, tránh xa cãi vã. HSD: Tuỳ thuộc vào việc ai chịu xuống nước trước.)",
-  "songRecommendation": { "name": "Tên bài hát thật", "artist": "Ca sĩ thật", "reason": "Lý do bài này phù hợp (2 câu)" },
-  "survivalGuide": "Bí kíp sống sót cho mối quan hệ này — lời khuyên thực tế, cụ thể (4-5 câu)",
-  "finalRoast": "Câu roast tổng kết mối quan hệ — hài hước nhưng sâu cay (2-3 câu)"
+  "productLabel": "Nhãn cảnh báo sản phẩm hài hước cho cặp đôi này (1-2 câu)",
+  "songRecommendation": { "name": "Tên bài hát thật", "artist": "Ca sĩ thật", "reason": "Lý do phù hợp với cặp đôi (1-2 câu)" },
+  "survivalGuide": "Bí kíp thực chiến để mối quan hệ này sống khỏe (3-4 câu)",
+  "finalRoast": "Câu roast chốt hạ mặn mà nhưng trúng tim đen (2 câu)"
 }`,
-    buildUserPrompt: (input) => `Phân tích TOÀN DIỆN 15 phương diện mức độ hợp nhau của chúng tôi:
+    buildUserPrompt: (input) => {
+      const p1 = buildPersonCosmicProfile(input.birthday1, input.gender1, input.birthTime1)
+      const p2 = buildPersonCosmicProfile(input.birthday2, input.gender2, input.birthTime2)
+      const pair = p1 && p2 ? buildPairCosmicCompatibility(p1, p2) : null
 
-👤 NGƯỜI 1 (TÔI):
-- Tên: ${input.name1}, sinh ngày: ${input.birthday1}, giới tính: ${input.gender1}
-- Xu hướng tính cách: ${input.personality1}
-- Tính cách chi tiết: ${input.personalityDetail1 || 'Không rõ'}
-- Ngôn ngữ tình yêu: ${input.loveLanguage1 || 'Không rõ'}
-- Khi stress nặng: ${input.stressReaction1 || 'Không rõ'}
+      const cosmicFactsBlock = p1 && p2 && pair
+        ? `
+═══ DỮ LIỆU HUYỀN HỌC & TOÁN HỌC ĐÃ TÍNH SẴN CHÍNH XÁC 100% (CẤM TỰ TÍNH LẠI) ═══
+[Hồ sơ Huyền Học — ${input.name1}]:
+- Dương lịch: ${p1.solarDate} (Tuổi: ${p1.age}) | Giờ sinh: ${p1.birthHourChi || 'Không rõ'}
+- Âm lịch chuẩn VN: ${p1.lunarDateFormatted}
+- Bát tự sơ bộ: Năm ${p1.canChiYear}, Tháng ${p1.canChiMonth}, Ngày ${p1.canChiDay} | Con giáp: ${p1.animal} ${p1.animalEmoji}
+- Âm Dương Can Năm: ${p1.yinYang} | Ngũ Hành Nạp Âm: ${p1.napAm} (Hành ${p1.element})
+- Cung Hoàng Đạo: ${p1.zodiacSign} (Nguyên tố ${p1.zodiacElement}, Tính chất ${p1.zodiacModality})
+- Cung Phi Bát Trạch: ${p1.cungPhi ? `${p1.cungPhi} — ${p1.menhGroup}` : 'Chưa xác định (Giới tính Bí ẩn)'}
+- Thần Số Học: ${p1.lifePathDisplay} | Công thức chính xác: ${p1.lifePathFormula} | Số Thái Độ: ${p1.attitudeNumber}
 
-👥 NGƯỜI 2 (HỌ):
-- Tên: ${input.name2}, sinh ngày: ${input.birthday2}, giới tính: ${input.gender2}
-- Xu hướng tính cách: ${input.personality2}
-- Tính cách chi tiết: ${input.personalityDetail2 || 'Không rõ'}
-- Ngôn ngữ tình yêu: ${input.loveLanguage2 || 'Không rõ'}
-- Khi stress nặng: ${input.stressReaction2 || 'Không rõ'}
+[Hồ sơ Huyền Học — ${input.name2}]:
+- Dương lịch: ${p2.solarDate} (Tuổi: ${p2.age}) | Giờ sinh: ${p2.birthHourChi || 'Không rõ'}
+- Âm lịch chuẩn VN: ${p2.lunarDateFormatted}
+- Bát tự sơ bộ: Năm ${p2.canChiYear}, Tháng ${p2.canChiMonth}, Ngày ${p2.canChiDay} | Con giáp: ${p2.animal} ${p2.animalEmoji}
+- Âm Dương Can Năm: ${p2.yinYang} | Ngũ Hành Nạp Âm: ${p2.napAm} (Hành ${p2.element})
+- Cung Hoàng Đạo: ${p2.zodiacSign} (Nguyên tố ${p2.zodiacElement}, Tính chất ${p2.zodiacModality})
+- Cung Phi Bát Trạch: ${p2.cungPhi ? `${p2.cungPhi} — ${p2.menhGroup}` : 'Chưa xác định (Giới tính Bí ẩn)'}
+- Thần Số Học: ${p2.lifePathDisplay} | Công thức chính xác: ${p2.lifePathFormula} | Số Thái Độ: ${p2.attitudeNumber}
 
-🔗 MỐI QUAN HỆ:
-- Kiểu quan hệ: ${input.relationshipType}
-- Quen nhau qua: ${input.howMet}
-- Đã quen nhau: ${input.duration}
-- Khi bất đồng, cả hai thường: ${input.conflictStyle}
-- Quan điểm tài chính: ${input.financePerspective || 'Chưa rõ'}
-- Mức độ coi trọng gia đình: ${input.familyImportance || 'Chưa rõ'}
-- Tầm nhìn tương lai chung: ${input.futureVision || 'Chưa rõ'}
-- Mức độ thân mật: ${input.intimacyStyle || 'Chưa rõ'}
-- Quan điểm về con cái: ${input.childrenView || 'Chưa rõ'}
+[Tương Hợp Huyền Học Cặp Đôi]:
+- Chênh lệch tuổi: ${pair.ageGapVerdict}
+- Thiên Can: ${pair.canRelation.label} — ${pair.canRelation.description}
+- Địa Chi: ${pair.chiRelation.label} — ${pair.chiRelation.description}
+- Ngũ Hành Nạp Âm: ${pair.wuxingRelation.label} — ${pair.wuxingRelation.description}
+- Âm Dương: ${pair.yinYangCombo}
+- Bát Trạch Du Niên: ${pair.batTrachRelation.duNien} (${pair.batTrachRelation.nature}) — ${pair.batTrachRelation.description}
+- Hoàng Đạo: ${pair.zodiacElementCombo} — ${pair.zodiacSynergy}
+- Thần Số Học: ${pair.numerologyCombo}
+- Điểm Huyền Học tổng hợp: ${pair.cosmicScore}/100`
+        : '(Chưa đủ ngày sinh chuẩn YYYY-MM-DD để lập hồ sơ huyền học)'
 
-💡 INSIGHT SÂU:
-- Điều tôi ngưỡng mộ nhất ở họ: ${input.admire}
-- Điều tôi khó chịu nhất ở họ: ${input.annoy}
+      return `Hãy lập báo cáo phân tích độ hợp đôi giữa "${input.name1}" và "${input.name2}".
 
-Hãy phân tích đủ 15 phương diện, trả lời 6 câu hỏi lớn, và soi kỹ huyền học (ngũ hành sinh khắc, âm dương, cung phu thê, thiên can địa chi, thần số học, vận theo thời gian). Phân tích phải chi tiết, chính xác, có dẫn chứng cụ thể từ thông tin tôi cung cấp!`
+🔗 NGỮ CẢNH QUAN HỆ:
+- Loại quan hệ hiện tại: ${input.relationshipType}
+- Cách quen nhau: ${input.howMet}
+- Thời gian quen: ${input.duration}
+- Cách xử lý khi bất đồng: ${input.conflictStyle}
+- Câu hỏi trọng tâm cần giải đáp: ${input.mainConcern || 'Tổng quan độ hợp & tiềm năng phát triển lâu dài'}
+${cosmicFactsBlock}
+
+👤 TÂM LÝ & HÀNH VI CỦA ${input.name1.toUpperCase()}:
+- Giới tính: ${input.gender1}
+- Xu hướng tính cách: ${input.personality1} (${input.personalityDetail1 || 'Chưa rõ chi tiết'})
+- Ngôn ngữ tình yêu/quan tâm: ${input.loveLanguage1 || 'Không áp dụng / Chưa rõ'}
+- Khi stress nặng: ${input.stressReaction1 || 'Chưa rõ'}
+
+👥 TÂM LÝ & HÀNH VI CỦA ${input.name2.toUpperCase()}:
+- Giới tính: ${input.gender2}
+- Xu hướng tính cách: ${input.personality2} (${input.personalityDetail2 || 'Chưa rõ chi tiết'})
+- Ngôn ngữ tình yêu/quan tâm: ${input.loveLanguage2 || 'Không áp dụng / Chưa rõ'}
+- Khi stress nặng: ${input.stressReaction2 || 'Chưa rõ'}
+
+📋 THÔNG TIN THỰC TẾ MỞ RỘNG:
+- Quan điểm tài chính: ${input.financePerspective || 'Chưa cung cấp'}
+- Tầm nhìn tương lai: ${input.futureVision || 'Chưa cung cấp'}
+- Gia đình hai bên: ${input.familyImportance || 'Chưa cung cấp'}
+- Mức độ gần gũi / thân mật: ${input.intimacyStyle || 'Chưa cung cấp'}
+- Quan điểm con cái: ${input.childrenView || 'Chưa cung cấp'}
+
+💡 INSIGHT TÂM LÝ SÂU:
+- Điều ${input.name1} ngưỡng mộ nhất ở ${input.name2}: ${input.admire}
+- Điều ${input.name1} khó chịu nhất ở ${input.name2}: ${input.annoy}
+
+Lưu ý: Trả về đúng JSON chuẩn, không thêm suy nghĩ nháp hay phép tính sai, điều chỉnh ngôn từ và tiêu chí phù hợp 100% với loại quan hệ "${input.relationshipType}".`
+    }
   }
 }
 

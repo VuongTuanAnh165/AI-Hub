@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { GoogleGenAI, HarmCategory, HarmBlockThreshold } from '@google/genai'
 import { getPromptConfig } from '../data/prompts'
 import { saveResult, findCachedResult } from '../utils/firebase-admin'
+import { buildPersonCosmicProfile, buildPairCosmicCompatibility } from '../utils/astrology'
 import mockDataRaw from '../data/mock_data.json'
 
 const mockData = mockDataRaw as Record<string, any[]>
@@ -18,6 +19,73 @@ function getClientIp(event: any) {
          getRequestHeader(event, 'x-forwarded-for')?.split(',')[0] || 
          event.node.req.socket.remoteAddress || 
          'unknown'
+}
+
+function enrichDuoMatchResult(res: Record<string, any>, rawInput: Record<string, any>, hasUploadedPhotos: boolean) {
+  const p1 = buildPersonCosmicProfile(rawInput.birthday1, rawInput.gender1, rawInput.birthTime1)
+  const p2 = buildPersonCosmicProfile(rawInput.birthday2, rawInput.gender2, rawInput.birthTime2)
+  const pair = p1 && p2 ? buildPairCosmicCompatibility(p1, p2) : null
+
+  if (!hasUploadedPhotos && res.cosmicAnalysis) {
+    res.cosmicAnalysis.faceReading = ''
+  }
+
+  if (p1 && p2 && pair) {
+    res.cosmicProfile = { person1: p1, person2: p2, pair }
+
+    if (res.personAnalysis?.person1) {
+      res.personAnalysis.person1.name = rawInput.name1 || 'Bạn'
+      res.personAnalysis.person1.zodiacSign = p1.zodiacSign
+      res.personAnalysis.person1.chineseZodiac = `${p1.canChiYear} ${p1.animalEmoji}`
+      res.personAnalysis.person1.lifePath = p1.lifePathDisplay
+      res.personAnalysis.person1.lifePathFormula = p1.lifePathFormula
+      res.personAnalysis.person1.element = `${p1.elementEmoji} ${p1.napAm}`
+      if (p1.cungPhi) {
+        res.personAnalysis.person1.cungPhi = `${p1.cungPhi} — ${p1.menhGroup}`
+      }
+    }
+
+    if (res.personAnalysis?.person2) {
+      res.personAnalysis.person2.name = rawInput.name2 || 'Đối phương'
+      res.personAnalysis.person2.zodiacSign = p2.zodiacSign
+      res.personAnalysis.person2.chineseZodiac = `${p2.canChiYear} ${p2.animalEmoji}`
+      res.personAnalysis.person2.lifePath = p2.lifePathDisplay
+      res.personAnalysis.person2.lifePathFormula = p2.lifePathFormula
+      res.personAnalysis.person2.element = `${p2.elementEmoji} ${p2.napAm}`
+      if (p2.cungPhi) {
+        res.personAnalysis.person2.cungPhi = `${p2.cungPhi} — ${p2.menhGroup}`
+      }
+    }
+
+    // Đồng bộ subScores & overallScore nhất quán với 15 phương diện + cosmicScore
+    const breakdown: any[] = Array.isArray(res.compatibilityBreakdown) ? res.compatibilityBreakdown : []
+    const psychIndices = [0, 1, 2, 3, 4, 5, 11, 12]
+    const practicalIndices = [6, 7, 8, 9, 10, 13, 14]
+    const calcAvg = (indices: number[]) => {
+      const vals = indices.map(i => Number(breakdown[i]?.score)).filter(v => !Number.isNaN(v))
+      if (vals.length === 0) return 75
+      return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length)
+    }
+
+    const psychScore = calcAvg(psychIndices)
+    const practicalScore = calcAvg(practicalIndices)
+    const cosmicScore = pair.cosmicScore
+
+    res.subScores = {
+      psychology: psychScore,
+      practical: practicalScore,
+      cosmic: cosmicScore
+    }
+
+    const allAvg = breakdown.length > 0
+      ? breakdown.reduce((sum, item) => sum + (Number(item?.score) || 0), 0) / breakdown.length
+      : 75
+    res.overallScore = Math.max(15, Math.min(99, Math.round(allAvg * 0.72 + cosmicScore * 0.28)))
+  }
+
+  res.relationshipContext = rawInput.relationshipType || ''
+  res.mainConcern = rawInput.mainConcern || ''
+  return res
 }
 
 /**
@@ -80,8 +148,9 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  // 2. Hash Caching (F3.3)
-  const inputString = JSON.stringify({ appSlug, input })
+  // 2. Hash Caching (F3.3) — kèm schemaVersion cho app đã nâng cấp để tránh lấy lại cache cũ bị sai số
+  const schemaVersion = appSlug === 'do-hop-doi' ? 'v2' : 'v1'
+  const inputString = JSON.stringify({ appSlug, schemaVersion, input })
   const inputHash = createHash('md5').update(inputString).digest('hex')
 
   try {
@@ -108,6 +177,9 @@ export default defineEventHandler(async (event) => {
   // 3. Gọi Gemini API
   const config = useRuntimeConfig()
   let aiResult: Record<string, any> | null = null
+  const hasUploadedPhotos = Object.keys(input).some(
+    k => typeof input[k] === 'string' && input[k].startsWith('data:image/')
+  )
 
   try {
     let response = null
@@ -125,6 +197,8 @@ export default defineEventHandler(async (event) => {
           if (key === 'userPhoto') imageLabel = 'Ảnh khuôn mặt của Tôi'
           if (key === 'crushPhoto') imageLabel = 'Ảnh khuôn mặt của Crush'
           if (key === 'photo') imageLabel = 'Ảnh tôi tải lên'
+          if (key === 'photo1') imageLabel = `Ảnh khuôn mặt của ${input.name1 || 'Người 1'}`
+          if (key === 'photo2') imageLabel = `Ảnh khuôn mặt của ${input.name2 || 'Người 2'}`
 
           contents.push({ text: `[Đây là bức ảnh phần: ${imageLabel}]` })
           
@@ -229,8 +303,14 @@ export default defineEventHandler(async (event) => {
       // Đảm bảo 100% các trường UI Masterpiece (như scores, archetype) LUÔN TỒN TẠI dù AI trả thiếu
       const fallbackItems = mockData[appSlug] || []
       const baseItem = fallbackItems[Math.floor(Math.random() * fallbackItems.length)] || {}
-      
-      return { ...baseItem, ...parsed }
+      const merged = { ...baseItem, ...parsed }
+
+      // Post-process & Enforce tính chính xác toán học/huyền học cho do-hop-doi
+      if (appSlug === 'do-hop-doi') {
+        return enrichDuoMatchResult(merged, input, hasUploadedPhotos)
+      }
+
+      return merged
     }
 
     if (!response) {
@@ -318,7 +398,11 @@ export default defineEventHandler(async (event) => {
     // 4. Fallback (F3.4) — Nếu lỗi 429 hoặc bất kỳ lỗi nào
     const fallbackItems = mockData[appSlug]
     if (fallbackItems && fallbackItems.length > 0) {
-      const randomItem = fallbackItems[Math.floor(Math.random() * fallbackItems.length)]
+      const picked = fallbackItems[Math.floor(Math.random() * fallbackItems.length)]
+      let randomItem = JSON.parse(JSON.stringify(picked))
+      if (appSlug === 'do-hop-doi') {
+        randomItem = enrichDuoMatchResult(randomItem, input, hasUploadedPhotos)
+      }
 
       // Vẫn cố lưu vào DB nếu có thể (Timeout 3s)
       let docId: string | null = null

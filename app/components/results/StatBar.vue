@@ -20,6 +20,14 @@ const bgMap: Record<string, string> = {
   orange: 'bg-orange-500',
   purple: 'bg-purple-500',
   fuchsia: 'bg-fuchsia-500',
+  rose: 'bg-rose-500',
+  teal: 'bg-teal-500',
+  indigo: 'bg-indigo-500',
+  amber: 'bg-amber-500',
+  sky: 'bg-sky-500',
+  violet: 'bg-violet-500',
+  emerald: 'bg-emerald-500',
+  slate: 'bg-slate-400',
 }
 
 const textMap: Record<string, string> = {
@@ -33,6 +41,14 @@ const textMap: Record<string, string> = {
   orange: 'text-orange-400',
   purple: 'text-purple-400',
   fuchsia: 'text-fuchsia-400',
+  rose: 'text-rose-400',
+  teal: 'text-teal-400',
+  indigo: 'text-indigo-400',
+  amber: 'text-amber-400',
+  sky: 'text-sky-400',
+  violet: 'text-violet-400',
+  emerald: 'text-emerald-400',
+  slate: 'text-slate-300',
 }
 
 const bgColor = computed(() => bgMap[props.color || ''] || bgMap.primary)
